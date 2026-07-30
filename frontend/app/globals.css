@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   HEAVY-DUTY FLEET — Functional Brutalist theme
+   Tokens extracted from frontend/design/*.html
+   ───────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Core surfaces (warm dark set from designs) */
+  --color-background: #171309;
+  --color-foreground: #ebe1d0;
+  --color-surface: #171309;
+  --color-surface-dim: #110e05;
+  --color-card: #110e05;
+  --color-card-foreground: #ebe1d0;
+  --color-panel: #111111;
+  --color-panel-header: #231f14;
+  --color-hover: #393428;
+  --color-popover: #1f1b10;
+  --color-popover-foreground: #ebe1d0;
+
+  /* Borders */
+  --color-border: #4e4632;
+  --color-border-strong: #9a9078;
+  --color-input: #4e4632;
+  --color-ring: #f0c100;
+
+  /* Brand */
+  --color-primary: #ffcd00;
+  --color-primary-dim: #f0c100;
+  --color-primary-pale: #ffe089;
+  --color-primary-foreground: #241a00;
+  --color-on-primary-container: #6f5800;
+
+  /* Text */
+  --color-secondary: #231f14;
+  --color-secondary-foreground: #c8c6c5;
+  --color-muted: #231f14;
+  --color-muted-foreground: #9a9078;
+  --color-subtle: #d1c5ab;
+  --color-accent: #393428;
+  --color-accent-foreground: #ebe1d0;
+
+  /* Error / destructive */
+  --color-error: #ffb4ab;
+  --color-error-container: #93000a;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+
+  /* Status colors (equipment) */
+  --color-status-green: #00ff00;
+  --color-status-yellow: #ffcd00;
+  --color-status-red: #ff0000;
+  --color-status-gray: #4e4632;
+
+  /* Severity chips (alerts) */
+  --color-sev-critical: #ef4444;
+  --color-sev-high: #f97316;
+  --color-sev-medium: #eab308;
+  --color-sev-low: #9ca3af;
+
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Radii — brutalist: nearly square */
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.5rem;
+}
+
+:root {
+  --radius: 0.125rem;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+/* Brutalist scrollbar (from equip.html) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #110e05;
+}
+::-webkit-scrollbar-thumb {
+  background: #4e4632;
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f0c100;
+}
+
+/* Material Symbols */
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  -webkit-font-smoothing: antialiased;
+}
+.material-symbols-outlined.filled {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+/* Typography utilities from the design system */
+.label-caps {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.data-mono {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.display-lg {
+  font-size: 48px;
+  line-height: 56px;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+
+/* Map grid backdrop (dashboard.html) */
+.map-grid {
+  background-size: 40px 40px;
+  background-image: linear-gradient(
+      to right,
+      rgba(154, 144, 120, 0.1) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(154, 144, 120, 0.1) 1px, transparent 1px);
+}
+
+.blinking-dot {
+  animation: blink 2s infinite;
+}
+@keyframes blink {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Chart grid backdrop (analytics.html) */
+.chart-grid {
+  background-size: 24px 24px;
+  background-image: linear-gradient(
+      to right,
+      rgba(154, 144, 120, 0.07) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(154, 144, 120, 0.07) 1px, transparent 1px);
+}
