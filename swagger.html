@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Rental Tracking System - API Docs</title>
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+    <style>
+        html {
+            box-sizing: border-box;
+            overflow: -y-scroll;
+        }
+        *, *:before, *:after {
+            box-sizing: inherit;
+        }
+        body {
+            margin: 0;
+            background: #fafafa;
+        }
+        /* Customize Swagger UI style to look modern and premium */
+        .swagger-ui .topbar {
+            background-color: #1a1a1a;
+            border-bottom: 3px solid #ffcc00; /* Caterpillar Yellow theme */
+        }
+    </style>
+</head>
+<body>
+    <div id="swagger-ui"></div>
+
+    <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+    <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+    <script>
+        window.onload = function() {
+            const yamlStr = `openapi: 3.1.0
+info:
+  title: Smart Rental Tracking System API
+  description: |
+    Backend REST API for the Smart Asset Rental Tracking system.
+    Built with FastAPI (Python), backed by Neon PostgreSQL via Prisma ORM,
+    with SciPy-based ML and Claude AI integration.
+  version: 1.0.0
+  contact:
+    name: Team Calibrate
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+  - url: https://api.rental-tracker.example.com
+    description: Production server (Render)
+
+tags:
+  - name: Dashboard
+    description: Summary metrics and fleet map data for the main dashboard
+  - name: Equipment
+    description: Equipment master data, listing, and detail views
+  - name: Checkout
+    description: Check-in and check-out operations for rental lifecycle
+  - name: Analytics
+    description: Usage analytics, fuel efficiency, and utilization metrics
+  - name: Alerts
+    description: Alert management and AI-generated alert digests
+  - name: Forecast
+    description: Demand forecasting with SciPy curve fitting
+  - name: Anomalies
+    description: Anomaly detection (SciPy ML) and AI-narrated explanations
+  - name: Carbon
+    description: Carbon footprint tracking, Green Fleet Score, and emissions analysis
+  - name: Search
+    description: Natural language search powered by Claude AI
+
+paths:
+  # ────────────────────────────────────────────────────────────────
+  # DASHBOARD
+  # ────────────────────────────────────────────────────────────────
+  /api/dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      summary: Get dashboard summary KPIs
+      description: |
+        Returns aggregate KPI metrics for the main dashboard including
+        total fleet size, active rentals, overdue count, penalties,
+        average utilization, CO₂ emissions, and unresolved alert count.
+      tags:
+        - Dashboard
+      responses:
+        "200":
+          description: Dashboard summary metrics
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/DashboardSummary"
+              example:
+                totalEquipment: 150
+                activeRentals: 21
+                overdueCount: 4
+                totalCO2Tonnes: 2516.3
+                overduesPenaltyTotal: 1980000
+                avgUtilization: 52.3
+                alertsUnresolved: 63
+                totalFuelLiters: 938800.5
+                greenFleetScore: 72
+
+  /api/dashboard/map:
+    get:
+      operationId: getDashboardMap
+      summary: Get fleet map data
+      description: |
+        Returns GPS coordinates and status for all equipment for the
+        interactive Leaflet fleet map. Includes both the equipment's actual
+        GPS position and its assigned site coordinates for deviation visualization.
+      tags:
+        - Dashboard
+      responses:
+        "200":
+          description: Array of equipment map markers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  \$ref: "#/components/schemas/MapMarker"
+
+  # ────────────────────────────────────────────────────────────────
+  # EQUIPMENT
+  # ────────────────────────────────────────────────────────────────
+  /api/equipment:
+    get:
+      operationId: listEquipment
+      summary: List equipment with filters and pagination
+      description: |
+        Returns a paginated list of equipment with optional filtering
+        by status and equipment type.
+      tags:
+        - Equipment
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Filter by current equipment status
+          schema:
+            type: string
+            enum:
+              - available
+              - rented
+              - overdue
+              - maintenance
+        - name: type
+          in: query
+          required: false
+          description: Filter by equipment type
+          schema:
+            type: string
+            enum:
+              - Excavator
+              - Crane
+              - Bulldozer
+              - Grader
+              - Loader
+              - Compactor
+              - Dump Truck
+              - Backhoe Loader
+        - \$ref: "#/components/parameters/PageParam"
+        - \$ref: "#/components/parameters/PageSizeParam"
+      responses:
+        "200":
+          description: Paginated equipment list
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/PaginatedEquipmentList"
+
+  /api/equipment/{id}:
+    get:
+      operationId: getEquipmentDetail
+      summary: Get equipment detail with rental history
+      description: |
+        Returns full equipment specifications, current status, complete
+        rental history, and any associated anomaly flags.
+      tags:
+        - Equipment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Equipment ID (e.g., EQX0001)
+          schema:
+            type: string
+            example: EQX0001
+      responses:
+        "200":
+          description: Equipment detail with history
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/EquipmentDetail"
+        "404":
+          description: Equipment not found
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/ErrorResponse"
+
+  # ────────────────────────────────────────────────────────────────
+  # CHECK-IN / CHECK-OUT
+  # ────────────────────────────────────────────────────────────────
+  /api/checkout:
+    post:
+      operationId: checkoutEquipment
+      summary: Check out equipment for a rental
+      description: |
+        Creates a new rental record for an available machine. Updates
+        the equipment status to "rented" and generates return reminder
+        alerts (T-3 days and T-0 days before expected return).
+      tags:
+        - Checkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              \$ref: "#/components/schemas/CheckoutRequest"
+      responses:
+        "201":
+          description: Rental created successfully
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/CheckoutResponse"
+        "400":
+          description: Validation error (e.g., equipment not available)
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Equipment, site, or operator not found
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/ErrorResponse"
+
+  /api/checkin:
+    post:
+      operationId: checkinEquipment
+      summary: Check in (return) rented equipment
+      description: |
+        Closes an active rental. Computes overdue days and penalty if
+        the return is late. Updates the equipment status back to "available".
+      tags:
+        - Checkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              \$ref: "#/components/schemas/CheckinRequest"
+      responses:
+        "200":
+          description: Rental closed successfully
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/CheckinResponse"
+        "400":
+          description: Validation error (e.g., rental already closed)
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Rental not found
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/ErrorResponse"
+
+  # ────────────────────────────────────────────────────────────────
+  # USAGE ANALYTICS
+  # ────────────────────────────────────────────────────────────────
+  /api/analytics/usage:
+    get:
+      operationId: getUsageAnalytics
+      summary: Get usage analytics by site or fleet-wide
+      description: |
+        Returns aggregated usage metrics including average engine hours,
+        idle hours, utilization percentage, total fuel consumed, and
+        lists of top idlers and top performers.
+      tags:
+        - Analytics
+      parameters:
+        - name: siteId
+          in: query
+          required: false
+          description: Filter to a specific site (omit for fleet-wide)
+          schema:
+            type: string
+            example: S003
+        - name: period
+          in: query
+          required: false
+          description: Time period for analytics
+          schema:
+            type: string
+            enum:
+              - 7d
+              - 14d
+              - 30d
+              - 90d
+              - all
+            default: 30d
+      responses:
+        "200":
+          description: Usage analytics data
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/UsageAnalytics"
+
+  /api/analytics/fuel:
+    get:
+      operationId: getFuelAnalytics
+      summary: Get fuel efficiency analysis for equipment
+      description: |
+        Returns actual vs OEM fuel consumption rates, efficiency ratio,
+        and anomaly flag for a specific machine or fleet-wide.
+      tags:
+        - Analytics
+      parameters:
+        - name: equipmentId
+          in: query
+          required: false
+          description: Filter to specific equipment (omit for fleet-wide)
+          schema:
+            type: string
+            example: EQX0001
+      responses:
+        "200":
+          description: Fuel efficiency analytics
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/FuelAnalytics"
+
+  # ────────────────────────────────────────────────────────────────
+  # ALERTS
+  # ────────────────────────────────────────────────────────────────
+  /api/alerts:
+    get:
+      operationId: listAlerts
+      summary: List alerts with filters and pagination
+      description: |
+        Returns a paginated list of alerts with optional filtering
+        by severity and resolution status.
+      tags:
+        - Alerts
+      parameters:
+        - name: severity
+          in: query
+          required: false
+          description: Filter by alert severity
+          schema:
+            type: string
+            enum:
+              - low
+              - medium
+              - high
+              - critical
+        - name: resolved
+          in: query
+          required: false
+          description: Filter by resolution status
+          schema:
+            type: boolean
+        - name: alertType
+          in: query
+          required: false
+          description: Filter by alert type
+          schema:
+            type: string
+            enum:
+              - return_reminder
+              - return_due
+              - overdue
+              - anomaly
+        - \$ref: "#/components/parameters/PageParam"
+        - \$ref: "#/components/parameters/PageSizeParam"
+      responses:
+        "200":
+          description: Paginated alert list
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/PaginatedAlertList"
+
+  /api/alerts/digest:
+    get:
+      operationId: getAlertDigest
+      summary: Get AI-generated alert digest
+      description: |
+        Returns a Claude AI–generated morning briefing that groups
+        today's alerts by root cause and prioritizes by severity.
+        Mentions specific equipment IDs, site names, and ₹ amounts.
+      tags:
+        - Alerts
+      responses:
+        "200":
+          description: AI-generated alert digest
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/AlertDigest"
+
+  /api/alerts/{id}/resolve:
+    post:
+      operationId: resolveAlert
+      summary: Mark an alert as resolved
+      description: |
+        Marks the specified alert as resolved and records the resolution
+        timestamp.
+      tags:
+        - Alerts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Alert ID
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Alert resolved successfully
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/AlertResolveResponse"
+        "404":
+          description: Alert not found
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/ErrorResponse"
+
+  # ────────────────────────────────────────────────────────────────
+  # DEMAND FORECASTING
+  # ────────────────────────────────────────────────────────────────
+  /api/forecast/{site_id}:
+    get:
+      operationId: getDemandForecast
+      summary: Get demand forecast for a site
+      description: |
+        Returns equipment demand predictions for a site using SciPy
+        curve fitting (seasonal model with linear trend fallback).
+        Includes confidence intervals, similar sites for pattern
+        transfer, and seasonal pattern data.
+      tags:
+        - Forecast
+      parameters:
+        - name: site_id
+          in: path
+          required: true
+          description: Site ID to forecast for
+          schema:
+            type: string
+            example: S003
+        - name: equipmentType
+          in: query
+          required: false
+          description: Filter forecast to specific equipment type
+          schema:
+            type: string
+            enum:
+              - Excavator
+              - Crane
+              - Bulldozer
+              - Grader
+              - Loader
+              - Compactor
+              - Dump Truck
+              - Backhoe Loader
+        - name: horizon
+          in: query
+          required: false
+          description: Forecast horizon in days
+          schema:
+            type: integer
+            default: 30
+            minimum: 7
+            maximum: 90
+      responses:
+        "200":
+          description: Demand forecast with predictions and similar sites
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/DemandForecast"
+        "404":
+          description: Site not found
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/ErrorResponse"
+
+  # ────────────────────────────────────────────────────────────────
+  # ANOMALY DETECTION
+  # ────────────────────────────────────────────────────────────────
+  /api/anomalies:
+    get:
+      operationId: listAnomalies
+      summary: List detected anomalies with filters
+      description: |
+        Returns anomalies detected by the SciPy ML engine with
+        AI-generated plain-English descriptions. Filterable by
+        anomaly type and acknowledgement status.
+      tags:
+        - Anomalies
+      parameters:
+        - name: type
+          in: query
+          required: false
+          description: Filter by anomaly type
+          schema:
+            type: string
+            enum:
+              - chronic_idle
+              - rough_usage
+              - ghost_machine
+              - fuel_theft
+              - gps_mismatch
+              - never_returned
+              - multivariate_outlier
+              - statistical_outlier
+        - name: acknowledged
+          in: query
+          required: false
+          description: Filter by acknowledgement status
+          schema:
+            type: boolean
+        - \$ref: "#/components/parameters/PageParam"
+        - \$ref: "#/components/parameters/PageSizeParam"
+      responses:
+        "200":
+          description: Paginated anomaly list
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/PaginatedAnomalyList"
+
+  /api/anomalies/detect:
+    post:
+      operationId: runAnomalyDetection
+      summary: Run anomaly detection across all active rentals
+      description: |
+        Triggers the SciPy-based multivariate anomaly detection engine
+        across all active rentals. Uses three detection methods:
+        1. Multivariate Z-score (6 feature dimensions, threshold 2.5σ)
+        2. Rule-based domain checks (ghost machines, chronic idle, fuel theft, GPS mismatch)
+        3. Mahalanobis distance (correlated feature outliers)
+
+        Detected anomalies are stored in the database with AI-generated
+        descriptions from Claude API.
+      tags:
+        - Anomalies
+      responses:
+        "200":
+          description: Newly detected anomalies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  \$ref: "#/components/schemas/DetectedAnomaly"
+
+  /api/anomalies/{id}/acknowledge:
+    post:
+      operationId: acknowledgeAnomaly
+      summary: Acknowledge a detected anomaly
+      description: Marks the specified anomaly as acknowledged by the fleet manager.
+      tags:
+        - Anomalies
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Anomaly ID
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Anomaly acknowledged
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  isAcknowledged:
+                    type: boolean
+                    example: true
+                  acknowledgedAt:
+                    type: string
+                    format: date-time
+        "404":
+          description: Anomaly not found
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/ErrorResponse"
+
+  # ────────────────────────────────────────────────────────────────
+  # CARBON FOOTPRINT
+  # ────────────────────────────────────────────────────────────────
+  /api/carbon/summary:
+    get:
+      operationId: getCarbonSummary
+      summary: Get carbon footprint summary
+      description: |
+        Returns fleet-wide carbon emissions data including total CO₂,
+        fuel consumption, Green Fleet Score, idle waste metrics,
+        per-equipment-type breakdown, and car trip equivalence.
+      tags:
+        - Carbon
+      responses:
+        "200":
+          description: Carbon footprint summary
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/CarbonSummary"
+
+  /api/carbon/by-site:
+    get:
+      operationId: getCarbonBySite
+      summary: Get carbon emissions breakdown by site
+      description: |
+        Returns per-site carbon emissions data sorted by total CO₂
+        descending. Includes rental counts, average utilization, and
+        CO₂ intensity per rental.
+      tags:
+        - Carbon
+      responses:
+        "200":
+          description: Per-site carbon emissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  \$ref: "#/components/schemas/SiteCarbonData"
+
+  /api/carbon/wastage:
+    get:
+      operationId: getCarbonWastage
+      summary: Get carbon wastage from idle machines
+      description: |
+        Returns CO₂ emissions wasted from idle and underutilized machines,
+        expressed in absolute kg, equivalent car trips (Mumbai–Delhi), and
+        potential savings if idle machines were returned.
+      tags:
+        - Carbon
+      responses:
+        "200":
+          description: Carbon wastage analysis
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/CarbonWastage"
+
+  # ────────────────────────────────────────────────────────────────
+  # NATURAL LANGUAGE SEARCH
+  # ────────────────────────────────────────────────────────────────
+  /api/search:
+    post:
+      operationId: naturalLanguageSearch
+      summary: Natural language search across fleet data
+      description: |
+        Accepts a free-text query (e.g., "excavators idle for more than
+        5 days at Chennai"), sends it to Claude AI to parse into a structured
+        filter, executes the resulting database query, and returns matching
+        rental/equipment records.
+      tags:
+        - Search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              \$ref: "#/components/schemas/SearchRequest"
+      responses:
+        "200":
+          description: Search results with parsed filter
+          content:
+            application/json:
+              schema:
+                \$ref: "#/components/schemas/SearchResponse"
+
+# ══════════════════════════════════════════════════════════════════
+# COMPONENTS
+# ══════════════════════════════════════════════════════════════════
+components:
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      required: false
+      description: Page number (1-indexed)
+      schema:
+        type: integer
+        default: 1
+        minimum: 1
+
+    PageSizeParam:
+      name: pageSize
+      in: query
+      required: false
+      description: Number of items per page
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+
+  schemas:
+    # ── Pagination ──────────────────────────────────────────────
+    PaginationMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        pageSize:
+          type: integer
+          example: 20
+        totalItems:
+          type: integer
+          example: 150
+        totalPages:
+          type: integer
+          example: 8
+      required:
+        - page
+        - pageSize
+        - totalItems
+        - totalPages
+
+    # ── Error ───────────────────────────────────────────────────
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+          description: Human-readable error message
+          example: Equipment EQX9999 not found
+      required:
+        - detail
+
+    # ── Dashboard ───────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      properties:
+        totalEquipment:
+          type: integer
+          description: Total machines in fleet
+        activeRentals:
+          type: integer
+          description: Currently rented machines
+        overdueCount:
+          type: integer
+          description: Machines past expected return date
+        totalCO2Tonnes:
+          type: number
+          format: float
+          description: Total fleet CO₂ emissions in metric tonnes
+        overduesPenaltyTotal:
+          type: integer
+          description: Total accumulated overdue penalties in INR
+        avgUtilization:
+          type: number
+          format: float
+          description: Fleet-wide average utilization percentage
+        alertsUnresolved:
+          type: integer
+          description: Number of unresolved alerts
+        totalFuelLiters:
+          type: number
+          format: float
+          description: Total fuel consumed across all rentals in liters
+        greenFleetScore:
+          type: number
+          format: float
+          description: Composite sustainability score (0–100)
+      required:
+        - totalEquipment
+        - activeRentals
+        - overdueCount
+        - totalCO2Tonnes
+        - overduesPenaltyTotal
+        - avgUtilization
+        - alertsUnresolved
+        - totalFuelLiters
+        - greenFleetScore
+
+    MapMarker:
+      type: object
+      properties:
+        equipmentId:
+          type: string
+          example: EQX0001
+        type:
+          type: string
+          description: Equipment type
+          example: Excavator
+        model:
+          type: string
+          example: CAT 320
+        status:
+          type: string
+          enum:
+            - available
+            - rented
+            - overdue
+            - maintenance
+          example: rented
+        gpsLat:
+          type: number
+          format: float
+          description: Actual GPS latitude of the machine
+        gpsLng:
+          type: number
+          format: float
+          description: Actual GPS longitude of the machine
+        siteLat:
+          type: number
+          format: float
+          description: Assigned site latitude
+        siteLng:
+          type: number
+          format: float
+          description: Assigned site longitude
+        deviationKm:
+          type: number
+          format: float
+          nullable: true
+          description: Distance between actual GPS and assigned site (km)
+        siteCity:
+          type: string
+          nullable: true
+          description: City of the assigned site
+          example: Chennai
+        siteId:
+          type: string
+          nullable: true
+          example: S003
+      required:
+        - equipmentId
+        - type
+        - status
+        - gpsLat
+        - gpsLng
+
+    # ── Equipment ───────────────────────────────────────────────
+    EquipmentSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          example: EQX0001
+        type:
+          type: string
+          example: Excavator
+        model:
+          type: string
+          example: CAT 320
+        dailyRateInr:
+          type: integer
+          description: Daily rental rate in INR
+          example: 11000
+        oemFuelRateLph:
+          type: number
+          format: float
+          description: OEM-specified fuel consumption rate (liters per hour)
+          example: 18.5
+        currentStatus:
+          type: string
+          enum:
+            - available
+            - rented
+            - overdue
+            - maintenance
+          example: rented
+      required:
+        - id
+        - type
+        - model
+        - dailyRateInr
+        - oemFuelRateLph
+        - currentStatus
+
+    PaginatedEquipmentList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            \$ref: "#/components/schemas/EquipmentSummary"
+        pagination:
+          \$ref: "#/components/schemas/PaginationMeta"
+      required:
+        - data
+        - pagination
+
+    RentalHistory:
+      type: object
+      properties:
+        id:
+          type: string
+        siteId:
+          type: string
+          nullable: true
+        siteCity:
+          type: string
+          nullable: true
+        operatorId:
+          type: string
+          nullable: true
+        checkoutDate:
+          type: string
+          format: date-time
+        expectedReturnDate:
+          type: string
+          format: date-time
+        actualReturnDate:
+          type: string
+          format: date-time
+          nullable: true
+        rentalDays:
+          type: integer
+        status:
+          type: string
+          enum:
+            - returned
+            - returned_late
+            - rented
+            - overdue
+        checkoutMethod:
+          type: string
+          enum:
+            - RFID
+            - QR_Scan
+            - Manual_Entry
+        utilizationPct:
+          type: number
+          format: float
+        totalCostInr:
+          type: integer
+        overdueDays:
+          type: integer
+        overduePenaltyInr:
+          type: integer
+        co2EmissionKg:
+          type: number
+          format: float
+      required:
+        - id
+        - checkoutDate
+        - expectedReturnDate
+        - rentalDays
+        - status
+        - checkoutMethod
+
+    AnomalyFlag:
+      type: object
+      properties:
+        id:
+          type: string
+        anomalyType:
+          type: string
+          enum:
+            - chronic_idle
+            - rough_usage
+            - ghost_machine
+            - fuel_theft
+            - gps_mismatch
+            - never_returned
+            - multivariate_outlier
+            - statistical_outlier
+        severity:
+          type: number
+          format: float
+          description: Z-score or composite severity score
+        description:
+          type: string
+          description: AI-generated plain-English explanation
+        detectedAt:
+          type: string
+          format: date-time
+        isAcknowledged:
+          type: boolean
+      required:
+        - id
+        - anomalyType
+        - severity
+        - description
+        - detectedAt
+        - isAcknowledged
+
+    EquipmentDetail:
+      type: object
+      properties:
+        equipment:
+          \$ref: "#/components/schemas/EquipmentSummary"
+        rentalHistory:
+          type: array
+          items:
+            \$ref: "#/components/schemas/RentalHistory"
+        anomalies:
+          type: array
+          items:
+            \$ref: "#/components/schemas/AnomalyFlag"
+        overdueRisk:
+          \$ref: "#/components/schemas/OverdueRisk"
+      required:
+        - equipment
+        - rentalHistory
+        - anomalies
+
+    OverdueRisk:
+      type: object
+      description: Overdue risk prediction from ML model
+      properties:
+        riskPct:
+          type: number
+          format: float
+          description: Probability of overdue return (0–100)
+          example: 45.2
+        riskLevel:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+          example: medium
+        contributingFactors:
+          type: array
+          items:
+            type: string
+          example:
+            - "Operator returns late 55% of the time"
+            - "Long rental (38 days) — higher overdue risk"
+      required:
+        - riskPct
+        - riskLevel
+        - contributingFactors
+
+    # ── Checkout / Checkin ──────────────────────────────────────
+    CheckoutRequest:
+      type: object
+      properties:
+        equipmentId:
+          type: string
+          description: ID of the equipment to check out
+          example: EQX0001
+        siteId:
+          type: string
+          description: ID of the deployment site
+          example: S003
+        operatorId:
+          type: string
+          nullable: true
+          description: ID of the assigned operator (null for unmanned)
+          example: OP015
+        method:
+          type: string
+          description: Checkout identification method
+          enum:
+            - RFID
+            - QR_Scan
+            - Manual_Entry
+          example: RFID
+        expectedReturnDate:
+          type: string
+          format: date
+          description: Expected return date
+          example: "2026-08-15"
+      required:
+        - equipmentId
+        - siteId
+        - method
+        - expectedReturnDate
+
+    CheckoutResponse:
+      type: object
+      properties:
+        rentalId:
+          type: string
+          description: ID of the created rental record
+        equipmentId:
+          type: string
+        siteId:
+          type: string
+        operatorId:
+          type: string
+          nullable: true
+        status:
+          type: string
+          example: rented
+        checkoutDate:
+          type: string
+          format: date-time
+        expectedReturnDate:
+          type: string
+          format: date-time
+        alertsCreated:
+          type: integer
+          description: Number of return-reminder alerts generated
+          example: 2
+      required:
+        - rentalId
+        - equipmentId
+        - siteId
+        - status
+        - checkoutDate
+        - expectedReturnDate
+        - alertsCreated
+
+    CheckinRequest:
+      type: object
+      properties:
+        rentalId:
+          type: string
+          description: ID of the rental to close
+        returnCondition:
+          type: string
+          description: Condition of the equipment upon return
+          enum:
+            - good
+            - fair
+            - damaged
+          example: good
+        actualFuelLevel:
+          type: number
+          format: float
+          nullable: true
+          description: Fuel level at return (liters)
+          example: 45.5
+      required:
+        - rentalId
+
+    CheckinResponse:
+      type: object
+      properties:
+        rentalId:
+          type: string
+        equipmentId:
+          type: string
+        status:
+          type: string
+          enum:
+            - returned
+            - returned_late
+          example: returned
+        actualReturnDate:
+          type: string
+          format: date-time
+        rentalDays:
+          type: integer
+        totalCostInr:
+          type: integer
+          description: Total rental cost in INR
+        overdueDays:
+          type: integer
+          description: Number of days past expected return (0 if on time)
+        overduePenaltyInr:
+          type: integer
+          description: Penalty charged for late return in INR
+        co2EmissionKg:
+          type: number
+          format: float
+          description: Total CO₂ emissions for this rental
+      required:
+        - rentalId
+        - equipmentId
+        - status
+        - actualReturnDate
+        - rentalDays
+        - totalCostInr
+        - overdueDays
+        - overduePenaltyInr
+
+    # ── Analytics ───────────────────────────────────────────────
+    UsageAnalytics:
+      type: object
+      properties:
+        avgEngineHrs:
+          type: number
+          format: float
+          description: Average engine hours per day across rentals
+        avgIdleHrs:
+          type: number
+          format: float
+          description: Average idle hours per day across rentals
+        avgUtilization:
+          type: number
+          format: float
+          description: Average utilization percentage
+        fuelConsumedTotal:
+          type: number
+          format: float
+          description: Total fuel consumed in liters for the period
+        rentalCount:
+          type: integer
+          description: Number of rentals in the analysis period
+        topIdlers:
+          type: array
+          description: Machines with highest idle-to-engine ratio
+          items:
+            \$ref: "#/components/schemas/EquipmentUsageRank"
+        topPerformers:
+          type: array
+          description: Machines with highest utilization
+          items:
+            \$ref: "#/components/schemas/EquipmentUsageRank"
+      required:
+        - avgEngineHrs
+        - avgIdleHrs
+        - avgUtilization
+        - fuelConsumedTotal
+        - rentalCount
+        - topIdlers
+        - topPerformers
+
+    EquipmentUsageRank:
+      type: object
+      properties:
+        equipmentId:
+          type: string
+          example: EQX0020
+        type:
+          type: string
+          example: Excavator
+        siteCity:
+          type: string
+          nullable: true
+          example: Chennai
+        engineHoursPerDay:
+          type: number
+          format: float
+        idleHoursPerDay:
+          type: number
+          format: float
+        utilizationPct:
+          type: number
+          format: float
+        fuelEfficiencyRatio:
+          type: number
+          format: float
+      required:
+        - equipmentId
+        - type
+        - utilizationPct
+
+    FuelAnalytics:
+      type: object
+      properties:
+        equipmentId:
+          type: string
+          nullable: true
+          description: Equipment ID if filtered, null for fleet-wide
+        actualRate:
+          type: number
+          format: float
+          description: Actual fuel consumption rate (liters per hour)
+        oemRate:
+          type: number
+          format: float
+          description: OEM-specified fuel consumption rate (liters per hour)
+        efficiencyRatio:
+          type: number
+          format: float
+          description: Ratio of actual to OEM rate (>1 means over-consuming)
+        anomalyFlag:
+          type: boolean
+          description: Whether fuel consumption is anomalous (ratio > 1.8)
+        totalFuelConsumed:
+          type: number
+          format: float
+          description: Total fuel consumed in liters
+        costExplanation:
+          type: string
+          nullable: true
+          description: AI-generated cost explanation (via Claude)
+      required:
+        - actualRate
+        - oemRate
+        - efficiencyRatio
+        - anomalyFlag
+
+    # ── Alerts ──────────────────────────────────────────────────
+    Alert:
+      type: object
+      properties:
+        id:
+          type: string
+        rentalId:
+          type: string
+        equipmentId:
+          type: string
+        equipmentType:
+          type: string
+        siteCity:
+          type: string
+          nullable: true
+        alertType:
+          type: string
+          enum:
+            - return_reminder
+            - return_due
+            - overdue
+            - anomaly
+        severity:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+            - critical
+        message:
+          type: string
+          description: Alert message text
+        triggerDate:
+          type: string
+          format: date-time
+        isResolved:
+          type: boolean
+        resolvedDate:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - id
+        - rentalId
+        - alertType
+        - severity
+        - message
+        - triggerDate
+        - isResolved
+
+    PaginatedAlertList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            \$ref: "#/components/schemas/Alert"
+        pagination:
+          \$ref: "#/components/schemas/PaginationMeta"
+      required:
+        - data
+        - pagination
+
+    AlertDigest:
+      type: object
+      properties:
+        digest:
+          type: string
+          description: |
+            AI-generated morning briefing text grouping alerts by root cause.
+            Prioritized by severity. Mentions specific equipment IDs, site
+            names, and ₹ amounts.
+          example: |
+            Today you have 8 alerts across 3 issues: (1) 3 machines at
+            Site S003 Chennai are all underutilized — the site may be
+            between phases. (2) 2 machines due for return tomorrow.
+            (3) EQX0016 is now 34 days overdue with ₹5,10,000 in
+            penalties — escalate to customer.
+        alertCount:
+          type: integer
+          description: Total alerts summarized
+          example: 8
+        generatedAt:
+          type: string
+          format: date-time
+      required:
+        - digest
+        - alertCount
+        - generatedAt
+
+    AlertResolveResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        isResolved:
+          type: boolean
+          example: true
+        resolvedDate:
+          type: string
+          format: date-time
+      required:
+        - id
+        - isResolved
+        - resolvedDate
+
+    # ── Forecast ────────────────────────────────────────────────
+    DemandPrediction:
+      type: object
+      properties:
+        weekOffset:
+          type: integer
+          description: Weeks from now (1-indexed)
+          example: 1
+        predictedDemand:
+          type: number
+          format: float
+          description: Predicted number of equipment units needed
+          example: 3.2
+        confidence:
+          type: number
+          format: float
+          description: Confidence score (0.0–1.0)
+          example: 0.85
+      required:
+        - weekOffset
+        - predictedDemand
+        - confidence
+
+    SimilarSite:
+      type: object
+      properties:
+        siteId:
+          type: string
+          example: S007
+        city:
+          type: string
+          example: Pune
+        projectType:
+          type: string
+          example: Highway Construction
+        correlation:
+          type: number
+          format: float
+          description: Pearson correlation of weekly demand patterns
+          example: 0.847
+        similarityScore:
+          type: number
+          format: float
+          description: Normalized similarity score (0–1) with project type bonus
+          example: 0.92
+        rentalCount:
+          type: integer
+          description: Total rentals at the similar site
+          example: 28
+      required:
+        - siteId
+        - city
+        - projectType
+        - correlation
+        - similarityScore
+        - rentalCount
+
+    SeasonalPattern:
+      type: object
+      properties:
+        weekNumber:
+          type: integer
+        demand:
+          type: number
+          format: float
+        smoothedDemand:
+          type: number
+          format: float
+      required:
+        - weekNumber
+        - demand
+
+    DemandForecast:
+      type: object
+      properties:
+        siteId:
+          type: string
+          example: S003
+        city:
+          type: string
+          example: Chennai
+        equipmentType:
+          type: string
+          nullable: true
+          description: Equipment type filter applied (null for all types)
+        modelType:
+          type: string
+          description: Model used for forecasting
+          enum:
+            - seasonal
+            - linear_fallback
+          example: seasonal
+        rSquared:
+          type: number
+          format: float
+          description: R² goodness-of-fit score for the model
+          example: 0.78
+        weeksOfData:
+          type: integer
+          description: Number of weeks of historical data used
+          example: 18
+        avgWeeklyDemand:
+          type: number
+          format: float
+          description: Historical average weekly demand
+          example: 2.4
+        predictions:
+          type: array
+          items:
+            \$ref: "#/components/schemas/DemandPrediction"
+        similarSites:
+          type: array
+          items:
+            \$ref: "#/components/schemas/SimilarSite"
+        seasonalPattern:
+          type: array
+          items:
+            \$ref: "#/components/schemas/SeasonalPattern"
+      required:
+        - siteId
+        - city
+        - predictions
+        - similarSites
+
+    # ── Anomalies ───────────────────────────────────────────────
+    AnomalyFeatures:
+      type: object
+      description: Feature values that triggered the anomaly detection
+      additionalProperties:
+        oneOf:
+          - type: number
+          - type: boolean
+          - type: string
+          - type: object
+            properties:
+              zScore:
+                type: number
+                format: float
+              value:
+                type: number
+                format: float
+
+    DetectedAnomaly:
+      type: object
+      properties:
+        id:
+          type: string
+        equipmentId:
+          type: string
+          example: EQX0020
+        anomalyType:
+          type: string
+          enum:
+            - chronic_idle
+            - rough_usage
+            - ghost_machine
+            - fuel_theft
+            - gps_mismatch
+            - never_returned
+            - multivariate_outlier
+            - statistical_outlier
+        severity:
+          type: number
+          format: float
+          description: Severity score (z-score or composite)
+          example: 3.2
+        description:
+          type: string
+          description: AI-generated plain-English explanation
+          example: |
+            This excavator is running its engine just 1.3 hours a day but
+            sitting idle for 11.5 hours — that's 90% wasted time. At ₹11,000/day,
+            this has cost ₹1,65,000 in unproductive rental over the past 15 days.
+            Consider returning it or reassigning to an active site.
+        featuresJson:
+          \$ref: "#/components/schemas/AnomalyFeatures"
+        detectedAt:
+          type: string
+          format: date-time
+        isAcknowledged:
+          type: boolean
+      required:
+        - id
+        - equipmentId
+        - anomalyType
+        - severity
+        - description
+        - detectedAt
+        - isAcknowledged
+
+    PaginatedAnomalyList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            \$ref: "#/components/schemas/DetectedAnomaly"
+        pagination:
+          \$ref: "#/components/schemas/PaginationMeta"
+      required:
+        - data
+        - pagination
+
+    # ── Carbon ──────────────────────────────────────────────────
+    CarbonSummary:
+      type: object
+      properties:
+        totalCO2Kg:
+          type: number
+          format: float
+          description: Total CO₂ emissions in kilograms
+        totalCO2Tonnes:
+          type: number
+          format: float
+          description: Total CO₂ emissions in metric tonnes
+        totalFuelLiters:
+          type: number
+          format: float
+          description: Total fuel consumed across all rentals
+        avgCO2PerRentalKg:
+          type: number
+          format: float
+          description: Average CO₂ per rental in kg
+        avgCO2PerEngineHourKg:
+          type: number
+          format: float
+          description: Average CO₂ per engine hour in kg
+        idleWasteCO2Kg:
+          type: number
+          format: float
+          description: CO₂ wasted by machines with <30% utilization
+        idleWastePct:
+          type: number
+          format: float
+          description: Percentage of total CO₂ from idle machines
+        greenFleetScore:
+          type: number
+          format: float
+          description: |
+            Composite sustainability score (0–100).
+            Formula: (utilization × 40) + (fuel_efficiency × 35) + (on_time × 25)
+        carTripEquivalent:
+          type: integer
+          description: Equivalent Mumbai–Delhi car trips (190 kg CO₂ each)
+        co2ByType:
+          type: object
+          additionalProperties:
+            type: number
+            format: float
+          description: CO₂ emissions breakdown by equipment type
+          example:
+            Excavator: 580000.5
+            Crane: 420000.3
+            Bulldozer: 310000.2
+      required:
+        - totalCO2Kg
+        - totalCO2Tonnes
+        - totalFuelLiters
+        - avgCO2PerRentalKg
+        - greenFleetScore
+        - co2ByType
+
+    SiteCarbonData:
+      type: object
+      properties:
+        siteId:
+          type: string
+          example: S003
+        city:
+          type: string
+          example: Chennai
+        projectType:
+          type: string
+          example: Metro Rail
+        totalCO2Kg:
+          type: number
+          format: float
+        totalFuelLiters:
+          type: number
+          format: float
+        rentalCount:
+          type: integer
+        avgUtilization:
+          type: number
+          format: float
+        co2PerRental:
+          type: number
+          format: float
+          description: Average CO₂ per rental at this site
+      required:
+        - siteId
+        - city
+        - totalCO2Kg
+        - rentalCount
+
+    CarbonWastage:
+      type: object
+      properties:
+        idleEmissionsKg:
+          type: number
+          format: float
+          description: Total CO₂ from machines with utilization <30%
+        equivalentCarTrips:
+          type: integer
+          description: Equivalent Mumbai–Delhi car trips
+        potentialSavingsKg:
+          type: number
+          format: float
+          description: CO₂ savings if idle machines were returned
+        idleMachineCount:
+          type: integer
+          description: Number of idle/underutilized machines
+        wastedRentalCostInr:
+          type: integer
+          description: Estimated wasted rental cost from idle machines in INR
+      required:
+        - idleEmissionsKg
+        - equivalentCarTrips
+        - potentialSavingsKg
+        - idleMachineCount
+
+    # ── Search ──────────────────────────────────────────────────
+    SearchRequest:
+      type: object
+      properties:
+        query:
+          type: string
+          description: Natural language search query
+          example: "excavators idle for more than 5 days at Chennai"
+      required:
+        - query
+
+    ParsedFilter:
+      type: object
+      description: Structured filter parsed by Claude AI from natural language
+      properties:
+        equipmentType:
+          type: string
+          nullable: true
+        siteCity:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        minEngineHours:
+          type: number
+          format: float
+          nullable: true
+        maxEngineHours:
+          type: number
+          format: float
+          nullable: true
+        minIdleHours:
+          type: number
+          format: float
+          nullable: true
+        maxIdleHours:
+          type: number
+          format: float
+          nullable: true
+        minUtilizationPct:
+          type: number
+          format: float
+          nullable: true
+        maxUtilizationPct:
+          type: number
+          format: float
+          nullable: true
+        minFuelEfficiencyRatio:
+          type: number
+          format: float
+          nullable: true
+        maxFuelEfficiencyRatio:
+          type: number
+          format: float
+          nullable: true
+        minOverdueDays:
+          type: integer
+          nullable: true
+        minCO2EmissionKg:
+          type: number
+          format: float
+          nullable: true
+        maxCO2EmissionKg:
+          type: number
+          format: float
+          nullable: true
+        operatorAssigned:
+          type: boolean
+          nullable: true
+        minGpsDeviationKm:
+          type: number
+          format: float
+          nullable: true
+        dateFrom:
+          type: string
+          format: date
+          nullable: true
+        dateTo:
+          type: string
+          format: date
+          nullable: true
+
+    SearchResultItem:
+      type: object
+      properties:
+        equipmentId:
+          type: string
+        equipmentType:
+          type: string
+        model:
+          type: string
+        siteId:
+          type: string
+          nullable: true
+        siteCity:
+          type: string
+          nullable: true
+        status:
+          type: string
+        operatorId:
+          type: string
+          nullable: true
+        engineHoursPerDay:
+          type: number
+          format: float
+        idleHoursPerDay:
+          type: number
+          format: float
+        utilizationPct:
+          type: number
+          format: float
+        fuelEfficiencyRatio:
+          type: number
+          format: float
+        co2EmissionKg:
+          type: number
+          format: float
+        gpsDeviationKm:
+          type: number
+          format: float
+          nullable: true
+        totalCostInr:
+          type: integer
+        overdueDays:
+          type: integer
+      required:
+        - equipmentId
+        - equipmentType
+        - status
+
+    SearchResponse:
+      type: object
+      properties:
+        query:
+          type: string
+          description: Original natural language query
+        parsedFilter:
+          \$ref: "#/components/schemas/ParsedFilter"
+        results:
+          type: array
+          items:
+            \$ref: "#/components/schemas/SearchResultItem"
+        totalResults:
+          type: integer
+          description: Total number of matching records
+      required:
+        - query
+        - parsedFilter
+        - results
+        - totalResults
+`;
+            try {
+                const spec = jsyaml.load(yamlStr);
+                const ui = SwaggerUIBundle({
+                    spec: spec,
+                    dom_id: '#swagger-ui',
+                    deepLinking: true,
+                    presets: [
+                        SwaggerUIBundle.presets.apis,
+                        SwaggerUIStandalonePreset
+                    ],
+                    plugins: [
+                        SwaggerUIBundle.plugins.DownloadUrl
+                    ],
+                    layout: "BaseLayout"
+                });
+                window.ui = ui;
+            } catch (e) {
+                console.error("Failed to parse YAML or initialize Swagger UI:", e);
+                document.getElementById('swagger-ui').innerHTML = '<div style="color: red; padding: 20px; font-weight: bold;">Error rendering API Docs: ' + e.message + '</div>';
+            }
+        };
+    </script>
+</body>
+</html>
