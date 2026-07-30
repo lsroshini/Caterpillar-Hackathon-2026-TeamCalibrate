@@ -190,6 +190,45 @@ Use ₹ for currency. Be direct and specific."""
         return anomaly.get("reason", "Anomaly detected.")
 
 
+# ─── Feature 5: Business Advisor narration ───
+
+_ADVISOR_SYSTEM = """You are a fleet operations advisor briefing a busy site manager.
+Rewrite the recommendation's reasoning as 2-3 direct sentences they can act on.
+
+HARD RULE: use ONLY figures that appear in the JSON you are given. Never invent, recompute,
+round differently, or infer a number that is not present. If a figure is not in the input,
+do not mention it. The numbers have already been verified against the database — your job is
+wording, not arithmetic.
+
+Lead with why this matters, then the action. Use ₹ for currency. No preamble, no bullet points."""
+
+
+async def narrate_recommendation(recommendation: dict) -> str:
+    """Rewrite a recommendation's `reason` in plainer language, leaving every figure untouched.
+
+    Falls back to the deterministic reason when Gemini is unavailable, so the endpoint behaves
+    identically with and without an API key.
+    """
+    fallback = recommendation.get("reason", "")
+    if not has_api_key():
+        return fallback
+
+    # Send only what the prose may draw on — never the scoring internals.
+    payload = {
+        "title": recommendation.get("title"),
+        "reason": fallback,
+        "impact": recommendation.get("impact", {}),
+        "metrics": recommendation.get("evidence", {}).get("metrics", []),
+    }
+    try:
+        text = await _call_gemini(
+            _ADVISOR_SYSTEM, json.dumps(payload), max_tokens=800, thinking_budget=300
+        )
+        return text.strip() or fallback
+    except Exception:
+        return fallback
+
+
 # ─── Feature 4: Alert Digest ───
 
 async def generate_alert_digest(alerts: list) -> str:

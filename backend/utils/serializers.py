@@ -53,6 +53,28 @@ def rental_to_dict(r: Any) -> dict:
     return d
 
 
+def equipment_to_dict(e: Any) -> dict:
+    return {
+        "id": e.id,
+        "type": e.type,
+        "model": e.model,
+        "daily_rate_inr": e.dailyRateInr,
+        "oem_fuel_rate_lph": e.oemFuelRateLph,
+        "current_status": e.currentStatus,
+    }
+
+
+def site_to_dict(s: Any) -> dict:
+    return {
+        "id": s.id,
+        "city": s.city,
+        "project_type": s.projectType,
+        "project_phase": s.projectPhase,
+        "latitude": s.latitude,
+        "longitude": s.longitude,
+    }
+
+
 def alert_to_dict(a: Any, rental: Optional[Any] = None) -> dict:
     d = {
         "id": a.id,

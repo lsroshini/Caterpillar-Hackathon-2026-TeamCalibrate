@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/equipment", icon: "conveyor_belt", label: "Equipment" },
   { href: "/checkout", icon: "swap_horiz", label: "Check-in/out" },
   { href: "/analytics", icon: "analytics", label: "Analytics" },
+  { href: "/advisor", icon: "lightbulb", label: "Advisor" },
   { href: "/alerts", icon: "warning", label: "Alerts" },
   { href: "/anomalies", icon: "error", label: "Anomalies" },
   { href: "/forecast", icon: "query_stats", label: "Forecast" },
