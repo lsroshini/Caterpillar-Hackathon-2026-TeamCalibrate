@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/equipment", icon: "conveyor_belt", label: "Equipment" },
   { href: "/checkout", icon: "swap_horiz", label: "Check-in/out" },
   { href: "/analytics", icon: "analytics", label: "Analytics" },
+  { href: "/advisor", icon: "lightbulb", label: "Advisor" },
   { href: "/alerts", icon: "warning", label: "Alerts" },
   { href: "/anomalies", icon: "error", label: "Anomalies" },
   { href: "/forecast", icon: "query_stats", label: "Forecast" },
@@ -69,7 +70,7 @@ export function Sidebar() {
       </nav>
 
       {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 w-full bg-background border-t border-border z-50 flex justify-around items-center h-16">
+      <nav className="md:hidden fixed bottom-0 left-0 w-full bg-background border-t border-border z-[1100] flex justify-around items-center h-16">
         {NAV_ITEMS.slice(0, 5).map((item) => {
           const active =
             item.href === "/"

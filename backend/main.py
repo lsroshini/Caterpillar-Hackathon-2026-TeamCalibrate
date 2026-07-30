@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import CORS_ORIGINS
 from db import prisma
-from routers import alerts, analytics, anomaly, carbon, checkout, dashboard, equipment, forecast, meta, search
+from routers import advisor, alerts, analytics, anomaly, carbon, checkout, dashboard, equipment, forecast, meta, search
 from utils.serializers import rental_to_dict
 
 
@@ -53,6 +53,7 @@ app.include_router(forecast.router)
 app.include_router(anomaly.router)
 app.include_router(carbon.router)
 app.include_router(search.router)
+app.include_router(advisor.router)
 app.include_router(meta.router)
 
 

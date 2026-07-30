@@ -1642,3 +1642,97 @@ Show total emissions → show by-site breakdown → show idle waste → "Your fl
 
 **Close with the value (30 sec):**
 "This system identified ₹19.8 lakh in preventable overdue penalties, 35 underutilized machines costing an estimated ₹52 lakh in wasted rental, and 2,516 tonnes of CO₂ — and every insight is explained in plain English by AI."
+
+---
+
+## 12. Business Advisor — `ml/business_advisor.py`
+
+The Business Advisor turns everything the platform already computes — utilization, engine/idle
+hours, fuel efficiency, demand forecasts, overdue risk, GPS deviation, CO₂ — into a ranked list
+of specific, explainable actions. It introduces no new data sources and no new database tables:
+it is a pure rules engine over the same `Rental` / `Equipment` / `Site` rows every other
+endpoint already reads, computed fresh on every request exactly like `/api/analytics/overdue-risk`
+and `/api/carbon/*`.
+
+### 12.1 Why a rules engine, not a model
+
+Every ₹ figure and every reason sentence has to be traceable to a formula and a set of rental
+ids — the deliverable is explainability, and an ML-scored recommendation ("87% confidence this
+is worth doing") can't answer "why 87%?" in a way a fleet manager can verify. Gemini is used
+only as an optional `?explain=true` rewrite of already-computed prose (mirroring the pattern in
+`ai/gemini_client.py`'s other three features) — it is never allowed to introduce a number.
+
+### 12.2 The recommendation contract
+
+Every generator, regardless of family, returns the same shape:
+
+```
+{
+  id, type, priority, score,
+  title, reason,
+  action:   { verb, equipmentId, equipmentType, fromSiteId, toSiteId, siteId, distanceKm },
+  impact:   { netSavingsInr, savingsBreakdown[], utilizationDeltaPct, co2ReductionKg,
+              idleHoursRecoveredPerDay },
+  evidence: { window, metrics[], rentalIds[], formula, assumptions },
+  confidence, confidenceBasis, alsoFlagged[], generatedBy,
+}
+```
+
+`impact.savingsBreakdown` always sums to `netSavingsInr`; every figure quoted in `reason` also
+appears in `evidence.metrics`; `evidence.rentalIds` is never empty. These are enforced by
+`backend/tests/test_business_advisor.py`, not just documented.
+
+### 12.3 Eight recommendation families
+
+| Family | Trigger | ₹ formula |
+|---|---|---|
+| `rebalance_transfer` | receiver site utilization ≥ fleet P75, donor unit ≤ fleet P25, gap ≥ 12pp, haul ≤ 1,200 km | `avoided_hire − haulage` |
+| `deploy_yard_stock` | hot site needs a type an *owned, available* machine can cover | `avoided_hire − haulage` (owning beats hiring) |
+| `add_capacity` | sustained high engine hours at a site with rising demand, or no transfer/deployment can cover it | `median_rate × days × emergency_premium` |
+| `recall_idle` | active rental at ≤25% utilization or chronic-idle pattern, with no receiver site | `daily_rate × remaining_days × idle_fraction` |
+| `reduce_idle` | site idling well above the fleet norm while still logging real engine hours | `excess_idle_litres × diesel_price` |
+| `service_inefficient_unit` | fuel efficiency ratio > 1.8× OEM (same threshold as the anomaly detector's `rough_usage` rule) | `excess_litres_over_next_rental × diesel_price − service_cost` |
+| `prevent_overdue_penalty` | `OverduePredictor.predict_risk()` ≥ the model's own "elevated" band | `risk_pct × median_lateness_for_type × daily_rate × penalty_multiplier` |
+| `investigate_deviation` | GPS deviation > 50 km (same threshold as the anomaly detector's `gps_mismatch` rule) | conservative 50%-of-exposure provision, capped confidence |
+
+Site-level thresholds are computed as percentiles of the *current* fleet (`_quartiles()` in
+`ml/business_advisor.py`), not hardcoded absolutes — the dataset's real utilization spread
+(roughly 59–85% across sites) never approaches a number like "94%", so an absolute threshold
+would leave the module permanently silent. `rebalance_transfer` and `add_capacity` both reuse
+`DemandForecaster.fit_site()` from §5.2 as *corroborating*, not required, evidence — a site can
+legitimately be running hot on directly-observed utilization while its short-history demand fit
+is weak or even declining, and gating on both would silently drop genuinely overloaded sites.
+
+### 12.4 Scoring and deduplication
+
+```
+impact_score = min(100, net_savings_inr / TARGET_SAVINGS_INR × 100)
+score        = 0.55 × impact_score + 0.25 × urgency×100 + 0.20 × confidence×100
+priority     = high (≥70) / medium (≥45) / low
+```
+
+One asset can trigger multiple families at once (e.g. a machine that is both idle and GPS-astray).
+Rather than showing competing advice, the engine keeps the highest-scoring recommendation per
+asset and lists the rest in `alsoFlagged` — the signal isn't lost, just not duplicated into
+separate cards.
+
+### 12.5 The window is anchored to the data, not the wall clock
+
+The dataset's checkouts run through mid-2025, well behind the system clock. `as_of` is computed
+as `max(checkoutDate)` across all rentals rather than `datetime.now()`, and the analysis window
+widens stepwise (`90d → 180d → 365d → all`) until it holds enough rentals to be meaningful. Every
+response echoes the window it actually used, including whether it had to widen — a thin sample is
+visible in `evidence.window` rather than silently producing an overconfident recommendation.
+
+### 12.6 API
+
+```
+GET /api/advisor/recommendations?siteId=&type=&period=90d&minImpactInr=&limit=&explain=
+GET /api/advisor/summary?period=90d
+GET /api/advisor/recommendations/{recommendationId}
+```
+
+Full schemas are in `openapi.yaml` under the `Advisor` tag. The frontend page lives at
+`/advisor` (`frontend/app/advisor/page.tsx`), rendering every recommendation through one
+type-agnostic card component plus a collapsible evidence panel that surfaces every metric,
+formula, and rental id behind the number on screen.

@@ -36,6 +36,12 @@ tags:
     description: Carbon footprint tracking, Green Fleet Score, and emissions analysis
   - name: Search
     description: Natural language search powered by Claude AI
+  - name: Advisor
+    description: |
+      Ranked, explainable business recommendations (rebalancing, capacity, idle
+      reduction, fuel service, overdue risk, GPS deviation) computed live from
+      existing rental, equipment, and site data — no persisted state, no new
+      data sources.
 
 paths:
   # ────────────────────────────────────────────────────────────────
@@ -634,6 +640,158 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CarbonWastage"
+
+  # ────────────────────────────────────────────────────────────────
+  # BUSINESS ADVISOR
+  # ────────────────────────────────────────────────────────────────
+  /api/advisor/recommendations:
+    get:
+      operationId: listAdvisorRecommendations
+      summary: List ranked business recommendations
+      description: |
+        Runs the advisor's rule engine against current rental, equipment, and
+        site data and returns a ranked, deduplicated list of actionable
+        recommendations. Every recommendation carries its net ₹ impact, a
+        formula, and the rental ids behind it — nothing is asserted without
+        supporting evidence, and every figure is computed at request time
+        (nothing is persisted).
+      tags:
+        - Advisor
+      parameters:
+        - name: siteId
+          in: query
+          required: false
+          description: Only recommendations touching this site, as source or target
+          schema:
+            type: string
+            example: S012
+        - name: type
+          in: query
+          required: false
+          description: One of the eight recommendation families
+          schema:
+            $ref: "#/components/schemas/RecommendationType"
+        - name: period
+          in: query
+          required: false
+          description: >-
+            Analysis window, e.g. 30d, 12w, all. Widens automatically if the
+            requested window holds too few rentals to be meaningful.
+          schema:
+            type: string
+            default: 90d
+        - name: minImpactInr
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 50
+        - name: explain
+          in: query
+          required: false
+          description: >-
+            When true, rewrites the top recommendations' reasoning with
+            Gemini for a friendlier tone. Never changes any number — falls
+            back to the deterministic reason when no API key is configured.
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Ranked recommendations for the resolved analysis window
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdvisorResponse"
+        "404":
+          description: No rentals available to analyse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Unknown recommendation type or malformed period
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/advisor/summary:
+    get:
+      operationId: getAdvisorSummary
+      summary: Get headline advisor figures for the dashboard strip
+      description: |
+        Cheaper companion to /api/advisor/recommendations — total opportunity,
+        counts by priority and type, and the top three recommendations only.
+      tags:
+        - Advisor
+      parameters:
+        - name: period
+          in: query
+          required: false
+          schema:
+            type: string
+            default: 90d
+      responses:
+        "200":
+          description: Advisor headline summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdvisorSummary"
+        "404":
+          description: No rentals available to analyse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/advisor/recommendations/{recommendationId}:
+    get:
+      operationId: getAdvisorRecommendation
+      summary: Get one recommendation with full evidence
+      description: |
+        Recomputes the current recommendation set and returns the one
+        matching this id. Recommendation ids are derived from live fleet
+        state (which machine, which sites), so an id legitimately stops
+        resolving once the underlying situation changes — for example, after
+        the machine is returned or transferred.
+      tags:
+        - Advisor
+      parameters:
+        - name: recommendationId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          required: false
+          schema:
+            type: string
+            default: 90d
+      responses:
+        "200":
+          description: The matching recommendation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+        "404":
+          description: Recommendation id no longer resolves
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   # ────────────────────────────────────────────────────────────────
   # NATURAL LANGUAGE SEARCH
@@ -1842,3 +2000,299 @@ components:
         - parsedFilter
         - results
         - totalResults
+
+    # ── Business Advisor ───────────────────────────────────────
+    RecommendationType:
+      type: string
+      enum:
+        - rebalance_transfer
+        - add_capacity
+        - deploy_yard_stock
+        - recall_idle
+        - reduce_idle
+        - service_inefficient_unit
+        - prevent_overdue_penalty
+        - investigate_deviation
+
+    AdvisorWindow:
+      type: object
+      properties:
+        days:
+          type: integer
+          nullable: true
+          description: Analysis window in days, or null for all history
+        rentalCount:
+          type: integer
+          description: Rentals within the resolved window
+        widened:
+          type: boolean
+          description: True if the requested window held too few rentals and was widened
+      required:
+        - days
+        - rentalCount
+        - widened
+
+    AdvisorTotals:
+      type: object
+      properties:
+        netSavingsInr:
+          type: integer
+          description: Sum of netSavingsInr across the returned recommendations
+        co2ReductionKg:
+          type: number
+          format: float
+        recommendationCount:
+          type: integer
+        byPriority:
+          type: object
+          properties:
+            high:
+              type: integer
+            medium:
+              type: integer
+            low:
+              type: integer
+          required: [high, medium, low]
+      required:
+        - netSavingsInr
+        - co2ReductionKg
+        - recommendationCount
+        - byPriority
+
+    SavingsLineItem:
+      type: object
+      properties:
+        label:
+          type: string
+        amountInr:
+          type: integer
+          description: Positive is a saving, negative is a cost. Sums to impact.netSavingsInr.
+      required:
+        - label
+        - amountInr
+
+    RecommendationAction:
+      type: object
+      description: What to do and to/about which asset. Fields not relevant to this
+        recommendation's verb are null (e.g. an add_capacity action has no equipmentId).
+      properties:
+        verb:
+          type: string
+          enum: [transfer, add, recall, deploy, service, schedule, escalate]
+        equipmentId:
+          type: string
+          nullable: true
+        equipmentType:
+          type: string
+          nullable: true
+        fromSiteId:
+          type: string
+          nullable: true
+        toSiteId:
+          type: string
+          nullable: true
+        siteId:
+          type: string
+          nullable: true
+          description: Convenience alias for fromSiteId/toSiteId, whichever applies
+        distanceKm:
+          type: number
+          format: float
+          nullable: true
+
+    RecommendationImpact:
+      type: object
+      properties:
+        netSavingsInr:
+          type: integer
+          description: Always equal to the sum of savingsBreakdown[].amountInr
+        savingsBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavingsLineItem"
+        utilizationDeltaPct:
+          type: number
+          format: float
+        co2ReductionKg:
+          type: number
+          format: float
+        idleHoursRecoveredPerDay:
+          type: number
+          format: float
+        workloadReductionPct:
+          type: number
+          format: float
+          nullable: true
+          description: Only present on add_capacity recommendations
+      required:
+        - netSavingsInr
+        - savingsBreakdown
+        - utilizationDeltaPct
+        - co2ReductionKg
+        - idleHoursRecoveredPerDay
+
+    EvidenceMetric:
+      type: object
+      properties:
+        label:
+          type: string
+        value:
+          description: Numeric or string metric value
+        unit:
+          type: string
+        source:
+          type: string
+          description: The API path or formula this figure came from
+      required:
+        - label
+        - value
+        - unit
+        - source
+
+    RecommendationEvidence:
+      type: object
+      description: Every field a reviewer needs to trace a recommendation's numbers back
+        to specific rentals — this is what makes the module explainable, not decorative.
+      properties:
+        window:
+          $ref: "#/components/schemas/AdvisorWindow"
+        metrics:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceMetric"
+        rentalIds:
+          type: array
+          items:
+            type: string
+          description: Never empty — every recommendation is backed by at least one rental
+        formula:
+          type: string
+        assumptions:
+          type: object
+          additionalProperties:
+            type: number
+          description: The tunable constants used (cost per km, diesel price, etc.)
+      required:
+        - window
+        - metrics
+        - rentalIds
+        - formula
+        - assumptions
+
+    Recommendation:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Stable, content-derived id — safe to use as a list key
+        type:
+          $ref: "#/components/schemas/RecommendationType"
+        priority:
+          type: string
+          enum: [high, medium, low]
+        score:
+          type: number
+          format: float
+          description: 0–100 ranking score
+        title:
+          type: string
+        reason:
+          type: string
+          description: Every figure quoted here also appears in evidence.metrics
+        action:
+          $ref: "#/components/schemas/RecommendationAction"
+        impact:
+          $ref: "#/components/schemas/RecommendationImpact"
+        evidence:
+          $ref: "#/components/schemas/RecommendationEvidence"
+        confidence:
+          type: number
+          format: float
+          description: 0.2–0.95, driven by sample size, forecast fit, and window widening
+        confidenceBasis:
+          type: string
+          description: Plain-language explanation of the confidence score
+        alsoFlagged:
+          type: array
+          items:
+            type: string
+          description: Other issues detected for this asset, suppressed in favor of this
+            single recommendation but not hidden
+        generatedBy:
+          type: string
+          example: "rule:rebalance_transfer@v1"
+      required:
+        - id
+        - type
+        - priority
+        - score
+        - title
+        - reason
+        - action
+        - impact
+        - evidence
+        - confidence
+        - confidenceBasis
+        - alsoFlagged
+        - generatedBy
+
+    AdvisorResponse:
+      type: object
+      properties:
+        asOf:
+          type: string
+          format: date
+          description: Newest checkout date in the data — the clock the analysis is anchored to
+        window:
+          $ref: "#/components/schemas/AdvisorWindow"
+        totals:
+          $ref: "#/components/schemas/AdvisorTotals"
+        totalsBeforeFilters:
+          $ref: "#/components/schemas/AdvisorTotals"
+          description: Totals for the full recommendation set, before siteId/type/limit filters
+        assumptions:
+          type: object
+          additionalProperties:
+            type: number
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recommendation"
+      required:
+        - asOf
+        - window
+        - totals
+        - totalsBeforeFilters
+        - assumptions
+        - recommendations
+
+    AdvisorSummary:
+      type: object
+      properties:
+        asOf:
+          type: string
+          format: date
+        window:
+          $ref: "#/components/schemas/AdvisorWindow"
+        totals:
+          $ref: "#/components/schemas/AdvisorTotals"
+        byType:
+          type: object
+          additionalProperties:
+            type: integer
+        assumptions:
+          type: object
+          additionalProperties:
+            type: number
+        top:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recommendation"
+          description: The top 3 recommendations by score
+      required:
+        - asOf
+        - window
+        - totals
+        - byType
+        - assumptions
+        - top

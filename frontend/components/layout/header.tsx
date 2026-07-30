@@ -54,7 +54,7 @@ export function Header() {
   }
 
   return (
-    <header className="flex justify-between items-center w-full px-6 h-16 bg-background border-b-2 border-border z-30 sticky top-0">
+    <header className="flex justify-between items-center w-full px-6 h-16 bg-background border-b-2 border-border z-[1100] sticky top-0">
       <div className="md:hidden">
         <span className="text-lg font-bold text-primary">
           HEAVY-DUTY FLEET
