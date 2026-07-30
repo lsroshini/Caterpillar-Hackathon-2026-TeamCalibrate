@@ -1,0 +1,156 @@
+// Smart Rental Tracking System — Prisma schema (Neon PostgreSQL)
+
+generator client {
+  provider             = "prisma-client-py"
+  recursive_type_depth = 5
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ───────────────────────────────────────
+// MASTER DATA
+// ───────────────────────────────────────
+
+model Equipment {
+  id             String @id // EQX0001
+  type           String // Excavator, Crane, etc.
+  model          String // CAT 320, Komatsu PC200
+  dailyRateInr   Int    @map("daily_rate_inr")
+  oemFuelRateLph Float  @map("oem_fuel_rate_lph")
+  currentStatus  String @default("available") @map("current_status")
+
+  rentals   Rental[]
+  anomalies Anomaly[]
+
+  @@map("equipment")
+}
+
+model Site {
+  id           String @id // S001
+  city         String
+  projectType  String @map("project_type") // Highway Construction, Metro Rail
+  projectPhase String @map("project_phase") // Earthwork, Foundation, etc.
+  latitude     Float
+  longitude    Float
+
+  rentals Rental[]
+
+  @@map("sites")
+}
+
+model Operator {
+  id       String  @id // OP001
+  name     String  @default("Unknown")
+  isActive Boolean @default(true) @map("is_active")
+
+  rentals Rental[]
+
+  @@map("operators")
+}
+
+// ───────────────────────────────────────
+// TRANSACTIONAL DATA
+// ───────────────────────────────────────
+
+model Rental {
+  id String @id @default(cuid())
+
+  equipmentId String    @map("equipment_id")
+  equipment   Equipment @relation(fields: [equipmentId], references: [id])
+
+  siteId String? @map("site_id") // nullable for ghost machines
+  site   Site?   @relation(fields: [siteId], references: [id])
+
+  operatorId String?   @map("operator_id") // nullable for unassigned
+  operator   Operator? @relation(fields: [operatorId], references: [id])
+
+  operatorAssigned   Boolean   @default(true) @map("operator_assigned")
+  checkoutDate       DateTime  @map("checkout_date")
+  expectedReturnDate DateTime  @map("expected_return_date")
+  actualReturnDate   DateTime? @map("actual_return_date") // null if still out
+  rentalDays         Int       @map("rental_days")
+  status             String // returned, returned_late, rented, overdue
+  checkoutMethod     String    @map("checkout_method") // RFID, QR_Scan, Manual_Entry
+
+  // Usage metrics (daily averages for this rental period)
+  engineHoursPerDay        Float @map("engine_hours_per_day")
+  idleHoursPerDay          Float @map("idle_hours_per_day")
+  utilizationPct           Float @map("utilization_pct")
+  fuelConsumedPerDayLiters Float @map("fuel_consumed_per_day_liters")
+  fuelConsumedTotalLiters  Float @map("fuel_consumed_total_liters")
+  fuelRateLphActual        Float @map("fuel_rate_lph_actual")
+  fuelEfficiencyRatio      Float @map("fuel_efficiency_ratio")
+
+  // Cost
+  dailyRateInr      Int @map("daily_rate_inr")
+  totalCostInr      Int @map("total_cost_inr")
+  overdueDays       Int @default(0) @map("overdue_days")
+  overduePenaltyInr Int @default(0) @map("overdue_penalty_inr")
+
+  // Carbon footprint
+  co2EmissionKg      Float @map("co2_emission_kg")
+  co2PerEngineHourKg Float @map("co2_per_engine_hour_kg")
+
+  // Geospatial
+  gpsLatitude    Float  @map("gps_latitude")
+  gpsLongitude   Float  @map("gps_longitude")
+  gpsDeviationKm Float? @map("gps_deviation_km") // null for ghost machines
+
+  // Machine health
+  vibrationAvgMms Float @map("vibration_avg_mms")
+
+  alerts Alert[]
+
+  @@index([equipmentId])
+  @@index([siteId])
+  @@index([status])
+  @@index([checkoutDate])
+  @@map("rentals")
+}
+
+// ───────────────────────────────────────
+// DERIVED / ANALYTICS
+// ───────────────────────────────────────
+
+model Alert {
+  id String @id @default(cuid())
+
+  rentalId String @map("rental_id")
+  rental   Rental @relation(fields: [rentalId], references: [id])
+
+  alertType    String    @map("alert_type") // return_reminder, return_due, overdue, anomaly
+  severity     String // low, medium, high, critical
+  message      String
+  triggerDate  DateTime  @map("trigger_date")
+  isResolved   Boolean   @default(false) @map("is_resolved")
+  resolvedDate DateTime? @map("resolved_date")
+
+  @@index([alertType])
+  @@index([severity])
+  @@index([isResolved])
+  @@map("alerts")
+}
+
+model Anomaly {
+  id String @id @default(cuid())
+
+  equipmentId String    @map("equipment_id")
+  equipment   Equipment @relation(fields: [equipmentId], references: [id])
+
+  anomalyType    String   @map("anomaly_type") // chronic_idle, rough_usage, ghost_machine, fuel_theft, gps_mismatch
+  severity       Float // z-score or composite severity
+  description    String // plain-English explanation (AI-generated when available)
+  detectedAt     DateTime @default(now()) @map("detected_at")
+  isAcknowledged Boolean  @default(false) @map("is_acknowledged")
+
+  // Feature snapshot at detection time
+  featuresJson String @map("features_json") // JSON blob of feature values that triggered detection
+
+  @@index([anomalyType])
+  @@index([equipmentId])
+  @@map("anomalies")
+}
