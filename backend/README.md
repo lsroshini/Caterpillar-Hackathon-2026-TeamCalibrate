@@ -206,6 +206,33 @@ real app uses.
 5. Click "Execute" — the rental closes and the machine becomes `available`
    again. Check `GET /api/equipment/{id}` with your equipment ID to confirm.
 
+### Try sending an SMS alert (Twilio)
+
+`POST /api/alerts/{alert_id}/notify` sends a specific alert's message as a real
+SMS to one configured fleet-manager phone number (`ALERT_PHONE_NUMBER` in
+`.env`). It's a manual, on-demand action — nothing sends SMS automatically.
+
+1. Expand **`GET /api/alerts`**, click "Try it out", click "Execute", and copy
+   an `id` from any item in the response.
+2. Expand **`POST /api/alerts/{alert_id}/notify`**, click "Try it out", paste
+   the id into the `alert_id` field, and click "Execute".
+
+What you see depends on whether Twilio is configured:
+
+- **No `TWILIO_*` / `ALERT_PHONE_NUMBER` vars set** → `503 Service Unavailable`
+  with a message naming the missing env vars. This is expected out of the box —
+  see [step 5](#5-set-up-environment-variables) to add real credentials.
+- **Credentials set, but `ALERT_PHONE_NUMBER` isn't verified** (see the
+  trial-account note below) → `502 Bad Gateway` with Twilio's own error text
+  in `detail`.
+- **Everything configured correctly** → `200 OK` with `smsSent: true` and a
+  `twilioSid` — and a real text message arrives on the phone.
+
+> **Twilio trial accounts can only text numbers you've verified in the Twilio
+> console** (Phone Numbers → Verified Caller IDs). Sending to any other
+> number looks like a valid request but Twilio will reject it — that's the
+> `502` case above, not a bug in this API.
+
 ### Other endpoints worth exploring
 
 - **`POST /api/anomalies/detect`** — runs the SciPy anomaly detection across
@@ -254,6 +281,11 @@ works. It kicks in when `GEMINI_API_KEY` is empty, invalid, or when Google's
 free-tier rate limit (5 requests/minute) is hit. If you just added a key,
 make sure you restarted the server (see above).
 
+**`POST /api/alerts/{id}/notify` returns `502` with "unverified" in the message**
+Twilio trial accounts can only text numbers verified in the Twilio console
+under Phone Numbers → Verified Caller IDs. Verify `ALERT_PHONE_NUMBER` there,
+or upgrade the Twilio account to send to any number.
+
 **`prisma generate` fails or hangs**
 Make sure your virtual environment is activated (you should see `(.venv)` in
 your prompt) and that you're running the command from inside the `backend/`
@@ -284,11 +316,12 @@ wipe and reload it: `python seed.py --reset`.
 | Equipment | `GET /api/equipment` (filters + pagination), `GET /api/equipment/{id}` |
 | Check-in/out | `POST /api/checkout`, `POST /api/checkin` |
 | Analytics | `GET /api/analytics/usage`, `GET /api/analytics/fuel`, `GET /api/analytics/overdue-risk` |
-| Alerts | `GET /api/alerts`, `GET /api/alerts/digest` (Gemini), `POST /api/alerts/{id}/resolve` |
+| Alerts | `GET /api/alerts`, `GET /api/alerts/digest` (Gemini), `POST /api/alerts/{id}/resolve`, `POST /api/alerts/{id}/notify` (Twilio SMS) |
 | Forecast | `GET /api/forecast/{site_id}?equipmentType=&horizon=` |
 | Anomalies | `POST /api/anomalies/detect`, `GET /api/anomalies`, `POST /api/anomalies/{id}/acknowledge` |
 | Carbon | `GET /api/carbon/summary`, `GET /api/carbon/by-site`, `GET /api/carbon/wastage` |
 | Search | `POST /api/search` (natural language → filters, via Gemini) |
+| Reference data | `GET /api/sites`, `GET /api/operators`, `GET /api/rentals/recent`, `GET /api/rentals/active` |
 
 Full request/response schemas for every endpoint are in Swagger UI at `/docs`,
 or as raw OpenAPI JSON at `/openapi.json`.
@@ -305,5 +338,6 @@ backend/
 ├── routers/             # One router per API area
 ├── ml/                  # SciPy anomaly detector, demand forecaster, overdue predictor
 ├── ai/gemini_client.py  # Gemini integration with deterministic fallbacks
+├── notifications/twilio_client.py # Twilio SMS integration, degrades to 503 without credentials
 └── utils/               # geo, carbon, serializers
 ```

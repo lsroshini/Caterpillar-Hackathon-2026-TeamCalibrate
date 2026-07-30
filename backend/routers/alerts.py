@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from ai.gemini_client import generate_alert_digest
 from db import prisma
+from notifications.twilio_client import has_credentials, send_sms
 from utils.serializers import alert_to_dict
 
 router = APIRouter(prefix="/api/alerts", tags=["alerts"])
@@ -71,3 +72,32 @@ async def resolve_alert(alert_id: str):
         data={"isResolved": True, "resolvedDate": datetime.now(timezone.utc)},
     )
     return alert_to_dict(updated)
+
+
+@router.post("/{alert_id}/notify")
+async def notify_alert(alert_id: str):
+    """Send this alert's message as an SMS to the configured fleet-manager number."""
+    alert = await prisma.alert.find_unique(where={"id": alert_id})
+    if not alert:
+        raise HTTPException(status_code=404, detail=f"Alert {alert_id} not found")
+
+    if not has_credentials():
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "SMS notifications are not configured — set TWILIO_ACCOUNT_SID, "
+                "TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER, and ALERT_PHONE_NUMBER in .env"
+            ),
+        )
+
+    result = await send_sms(f"[Fleet Alert] {alert.message}")
+    if not result["sent"]:
+        raise HTTPException(status_code=502, detail=f"Twilio failed to send SMS: {result['detail']}")
+
+    return {
+        "alertId": alert_id,
+        "smsSent": True,
+        "to": result["to"],
+        "twilioSid": result["sid"],
+        "twilioStatus": result["status"],
+    }
