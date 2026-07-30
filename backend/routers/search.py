@@ -25,8 +25,18 @@ def _filters_to_where(f: dict) -> dict:
     """Map the parsed filter object onto a Prisma where clause."""
     where: dict = {}
 
+    equipment_is: dict = {}
     if f.get("equipment_type"):
-        where["equipment"] = {"is": {"type": {"equals": f["equipment_type"], "mode": "insensitive"}}}
+        equipment_is["type"] = {"equals": f["equipment_type"], "mode": "insensitive"}
+    if f.get("anomaly_type"):
+        equipment_is["anomalies"] = {
+            "some": {"anomalyType": {"equals": f["anomaly_type"], "mode": "insensitive"}}
+        }
+    elif f.get("has_anomaly") is not None:
+        equipment_is["anomalies"] = {"some": {}} if f["has_anomaly"] else {"none": {}}
+    if equipment_is:
+        where["equipment"] = {"is": equipment_is}
+
     if f.get("site_city"):
         where["site"] = {"is": {"city": {"equals": f["site_city"], "mode": "insensitive"}}}
     if f.get("status"):

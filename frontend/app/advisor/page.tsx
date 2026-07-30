@@ -31,7 +31,7 @@ export default function AdvisorPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    const params = new URLSearchParams({ period: "90d", limit: "30" });
+    const params = new URLSearchParams({ period: "90d", limit: "30", explain: "true" });
     if (siteId) params.set("siteId", siteId);
     if (type) params.set("type", type);
     get<AdvisorResponse>(`/api/advisor/recommendations?${params}`)

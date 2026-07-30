@@ -90,6 +90,9 @@ def alert_to_dict(a: Any, rental: Optional[Any] = None) -> dict:
     if rental is not None:
         d["equipment_id"] = rental.equipmentId
         d["site_id"] = rental.siteId
+        if rental.overduePenaltyInr:
+            d["overdue_penalty_inr"] = rental.overduePenaltyInr
+            d["overdue_days"] = rental.overdueDays
     return d
 
 

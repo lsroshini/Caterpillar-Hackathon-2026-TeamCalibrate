@@ -46,15 +46,22 @@ async def list_alerts(
     }
 
 
+_SEVERITY_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+
+
 @router.get("/digest")
 async def alert_digest():
     """AI-generated morning briefing grouping today's unresolved alerts by root cause."""
     alerts = await prisma.alert.find_many(
         where={"isResolved": False},
-        order={"severity": "desc"},
         take=50,
         include={"rental": True},
     )
+    # `severity` is plain text ("critical"/"high"/"medium"/"low") — a DB-level string
+    # sort is alphabetical, not priority order, and would put "medium" ahead of
+    # "critical". Rank explicitly so the most severe alerts always survive the
+    # truncation below and actually reach the model.
+    alerts = sorted(alerts, key=lambda a: _SEVERITY_RANK.get(a.severity, 99))
     digest = await generate_alert_digest([alert_to_dict(a) for a in alerts])
     return {"digest": digest, "alertCount": len(alerts)}
 
