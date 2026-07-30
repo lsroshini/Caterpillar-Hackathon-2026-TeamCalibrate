@@ -249,6 +249,102 @@ export interface CarbonWastage {
   potentialSavingsKg: number;
 }
 
+export type RecommendationType =
+  | "rebalance_transfer"
+  | "add_capacity"
+  | "deploy_yard_stock"
+  | "recall_idle"
+  | "reduce_idle"
+  | "service_inefficient_unit"
+  | "prevent_overdue_penalty"
+  | "investigate_deviation";
+
+export interface RecommendationAction {
+  verb: string;
+  equipmentId: string | null;
+  equipmentType: string | null;
+  fromSiteId: string | null;
+  toSiteId: string | null;
+  siteId: string | null;
+  distanceKm: number | null;
+}
+
+export interface SavingsLineItem {
+  label: string;
+  amountInr: number;
+}
+
+export interface RecommendationImpact {
+  netSavingsInr: number;
+  savingsBreakdown: SavingsLineItem[];
+  utilizationDeltaPct: number;
+  co2ReductionKg: number;
+  idleHoursRecoveredPerDay: number;
+  workloadReductionPct?: number;
+}
+
+export interface EvidenceMetric {
+  label: string;
+  value: number | string | null;
+  unit: string;
+  source: string;
+}
+
+export interface RecommendationEvidence {
+  window: { asOf: string; days: number | null; rentalCount: number; widened: boolean };
+  metrics: EvidenceMetric[];
+  rentalIds: string[];
+  formula: string;
+  assumptions: Record<string, number>;
+}
+
+export interface Recommendation {
+  id: string;
+  type: RecommendationType;
+  priority: "high" | "medium" | "low";
+  score: number;
+  title: string;
+  reason: string;
+  action: RecommendationAction;
+  impact: RecommendationImpact;
+  evidence: RecommendationEvidence;
+  confidence: number;
+  confidenceBasis: string;
+  alsoFlagged: string[];
+  generatedBy: string;
+}
+
+export interface AdvisorWindow {
+  days: number | null;
+  rentalCount: number;
+  widened: boolean;
+}
+
+export interface AdvisorTotals {
+  netSavingsInr: number;
+  co2ReductionKg: number;
+  recommendationCount: number;
+  byPriority: { high: number; medium: number; low: number };
+}
+
+export interface AdvisorResponse {
+  asOf: string | null;
+  window: AdvisorWindow;
+  totals: AdvisorTotals;
+  totalsBeforeFilters: AdvisorTotals;
+  assumptions: Record<string, number>;
+  recommendations: Recommendation[];
+}
+
+export interface AdvisorSummary {
+  asOf: string;
+  window: AdvisorWindow;
+  totals: AdvisorTotals;
+  byType: Record<string, number>;
+  assumptions: Record<string, number>;
+  top: Recommendation[];
+}
+
 export interface SearchResponse {
   query: string;
   parsedFilters: Record<string, unknown>;

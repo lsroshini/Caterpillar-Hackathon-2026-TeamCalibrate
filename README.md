@@ -79,6 +79,13 @@ The system is split into a client-server architecture to optimize performance, s
 *   **Emissions Auditing:** Measures CO₂ output based on fuel usage patterns (IPCC Tier 1: 2.68 kg CO₂ per liter of diesel).
 *   **Wastage Analysis:** Estimates idle emissions and cost waste to encourage greener operations and score sites based on efficiency.
 
+### 5. Business Advisor
+*   **Ranked, Explainable Recommendations:** Eight rule families — equipment rebalancing, added capacity, deploying idle yard stock, recalling underused rentals, cutting excess idle time, servicing fuel-inefficient machines, chasing high-risk overdue returns, and investigating GPS deviations — computed live from existing rentals, no new data sources.
+*   **Every Number Traces to a Row:** Each recommendation carries its ₹ savings broken into line items, a formula, the fleet metrics that triggered it, and the exact rental ids behind those metrics — nothing is asserted that isn't backed by `evidence.metrics`.
+*   **Fleet-Relative Thresholds:** "Hot" sites and "underused" machines are defined by percentile within the current fleet, not a hardcoded number — so the advisor keeps working as the dataset changes instead of going permanently silent or permanently noisy.
+*   **Distance-Costed Transfers:** Equipment rebalancing nets a haulage cost against the avoided-hire saving and rejects any move that isn't actually worth it, so it never recommends trucking a machine 2,000 km to save less than the haul costs.
+*   **Optional AI Polish:** `?explain=true` asks Gemini to rewrite the recommendation's reasoning in friendlier language — it may only reuse figures already present in the data, never invent one, and the endpoint works identically with or without a Gemini key.
+
 ---
 
 ## 🛠️ Local Installation & Setup
