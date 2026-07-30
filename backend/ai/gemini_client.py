@@ -1,6 +1,6 @@
-"""Claude API integration: NL search parsing, cost explanation, anomaly narration, alert digest.
+"""Gemini API integration: NL search parsing, cost explanation, anomaly narration, alert digest.
 
-Every feature degrades gracefully to a deterministic fallback when ANTHROPIC_API_KEY
+Every feature degrades gracefully to a deterministic fallback when GEMINI_API_KEY
 is not configured, so the demo works end-to-end without a key.
 """
 
@@ -10,9 +10,9 @@ from collections import defaultdict
 
 import httpx
 
-from config import ANTHROPIC_API_KEY, CLAUDE_MODEL
+from config import GEMINI_API_KEY, GEMINI_MODEL
 
-API_URL = "https://api.anthropic.com/v1/messages"
+API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{{model}}:generateContent"
 
 EQUIPMENT_TYPES = [
     "Excavator", "Crane", "Bulldozer", "Grader", "Loader",
@@ -21,28 +21,42 @@ EQUIPMENT_TYPES = [
 
 
 def has_api_key() -> bool:
-    return bool(ANTHROPIC_API_KEY)
+    return bool(GEMINI_API_KEY)
 
 
-async def _call_claude(system_prompt: str, user_message: str, max_tokens: int = 500) -> str:
+async def _call_gemini(
+    system_prompt: str, user_message: str, max_tokens: int = 600, thinking_budget: int = 300
+) -> str:
+    """
+    max_tokens must leave headroom beyond thinking_budget: Gemini's 2.5+/3.x models spend
+    part of maxOutputTokens on an internal "thinking" pass before writing the reply, so a
+    tight max_tokens (e.g. 150) can be entirely consumed by reasoning and return empty text
+    with finishReason=MAX_TOKENS. thinking_budget caps that reasoning spend so the rest of
+    the token budget is reliably left for the actual answer.
+    """
     async with httpx.AsyncClient(timeout=30) as client:
         response = await client.post(
-            API_URL,
-            headers={
-                "Content-Type": "application/json",
-                "x-api-key": ANTHROPIC_API_KEY,
-                "anthropic-version": "2023-06-01",
-            },
+            API_URL.format(model=GEMINI_MODEL),
+            params={"key": GEMINI_API_KEY},
+            headers={"Content-Type": "application/json"},
             json={
-                "model": CLAUDE_MODEL,
-                "max_tokens": max_tokens,
-                "system": system_prompt,
-                "messages": [{"role": "user", "content": user_message}],
+                "system_instruction": {"parts": [{"text": system_prompt}]},
+                "contents": [{"role": "user", "parts": [{"text": user_message}]}],
+                "generationConfig": {
+                    "maxOutputTokens": max_tokens,
+                    "thinkingConfig": {"thinkingBudget": thinking_budget},
+                },
             },
         )
         response.raise_for_status()
         data = response.json()
-        return data["content"][0]["text"]
+        candidate = data["candidates"][0]
+        parts = candidate.get("content", {}).get("parts", [])
+        if not parts or "text" not in parts[0]:
+            raise ValueError(
+                f"Gemini returned no text (finishReason={candidate.get('finishReason')})"
+            )
+        return parts[0]["text"]
 
 
 # ─── Feature 1: Natural Language Search ───
@@ -73,7 +87,7 @@ async def parse_nl_query(query: str) -> dict:
         return _fallback_parse(query)
 
     try:
-        result = await _call_claude(_SEARCH_SYSTEM, query, max_tokens=300)
+        result = await _call_gemini(_SEARCH_SYSTEM, query, max_tokens=600, thinking_budget=200)
         result = result.strip()
         result = re.sub(r"^```(?:json)?|```$", "", result, flags=re.MULTILINE).strip()
         return json.loads(result)
@@ -82,7 +96,7 @@ async def parse_nl_query(query: str) -> dict:
 
 
 def _fallback_parse(query: str) -> dict:
-    """Deterministic keyword parser used when Claude is unavailable."""
+    """Deterministic keyword parser used when Gemini is unavailable."""
     q = query.lower()
     filters: dict = {}
 
@@ -140,7 +154,7 @@ total. Use ₹ for currency. Be specific — mention machine types and counts.""
     if not has_api_key():
         return _fallback_cost_explanation(site_summary)
     try:
-        return await _call_claude(system, json.dumps(site_summary), max_tokens=150)
+        return await _call_gemini(system, json.dumps(site_summary), max_tokens=600, thinking_budget=250)
     except Exception:
         return _fallback_cost_explanation(site_summary)
 
@@ -171,7 +185,7 @@ Use ₹ for currency. Be direct and specific."""
     if not has_api_key():
         return anomaly.get("reason", "Anomaly detected.")
     try:
-        return await _call_claude(system, json.dumps(anomaly), max_tokens=200)
+        return await _call_gemini(system, json.dumps(anomaly), max_tokens=800, thinking_budget=300)
     except Exception:
         return anomaly.get("reason", "Anomaly detected.")
 
@@ -187,7 +201,7 @@ Mention specific equipment IDs, site names, and ₹ amounts."""
     if not has_api_key():
         return _fallback_digest(alerts)
     try:
-        return await _call_claude(system, json.dumps(alerts[:20]), max_tokens=300)
+        return await _call_gemini(system, json.dumps(alerts[:20]), max_tokens=1600, thinking_budget=400)
     except Exception:
         return _fallback_digest(alerts)
 

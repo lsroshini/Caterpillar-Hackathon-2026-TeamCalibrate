@@ -1,11 +1,11 @@
-"""Natural language search: Claude parses the query into a structured filter → Prisma query."""
+"""Natural language search: Gemini parses the query into a structured filter → Prisma query."""
 
 from datetime import datetime, timezone
 
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from ai.claude_client import parse_nl_query
+from ai.gemini_client import parse_nl_query
 from db import prisma
 from utils.serializers import rental_to_dict
 

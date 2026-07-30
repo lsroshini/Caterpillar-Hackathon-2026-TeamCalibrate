@@ -10,9 +10,9 @@ load_dotenv(BASE_DIR / ".env")
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 DIRECT_URL = os.getenv("DIRECT_URL", DATABASE_URL)
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 
-CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
 
 # Business constants
 CO2_FACTOR = 2.68            # kg CO2 per liter of diesel (IPCC Tier 1)
