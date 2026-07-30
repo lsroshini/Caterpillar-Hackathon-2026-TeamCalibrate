@@ -101,7 +101,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Key metrics row (per analytics.html) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-card border border-border p-4 relative overflow-hidden hover:border-primary transition-colors">
           <div className="absolute top-0 left-0 w-full h-1 bg-primary" />
           <div className="flex justify-between items-start mb-6">
@@ -153,23 +153,6 @@ export default function AnalyticsPage() {
           <div className="display-lg text-foreground text-4xl">
             {formatCompact(usage.fuelConsumedTotal)}
             <span className="text-xl text-secondary-foreground ml-1">L</span>
-          </div>
-        </div>
-        <div className="bg-card border border-border p-4 relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-1 bg-border-strong" />
-          <div className="flex justify-between items-start mb-6">
-            <span className="label-caps text-secondary-foreground">
-              Active Risk Units
-            </span>
-            <span className="material-symbols-outlined text-secondary-foreground">
-              schedule
-            </span>
-          </div>
-          <div className="display-lg text-foreground text-4xl">
-            {risk?.length ?? "—"}
-          </div>
-          <div className="data-mono text-secondary-foreground text-xs mt-1">
-            active rentals scored
           </div>
         </div>
       </div>
