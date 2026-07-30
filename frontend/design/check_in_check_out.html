@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Equipment Check-in/out - Heavy-Duty Fleet</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#c8c6c5",
+                        "on-primary-fixed-variant": "#574500",
+                        "on-primary-container": "#6f5800",
+                        "background": "#171309",
+                        "surface-bright": "#3e392c",
+                        "outline-variant": "#4e4632",
+                        "tertiary": "#efefef",
+                        "surface-container-lowest": "#110e05",
+                        "on-primary-fixed": "#241a00",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-error": "#690005",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "inverse-surface": "#ebe1d0",
+                        "surface-container-high": "#2e2a1e",
+                        "tertiary-fixed-dim": "#c6c6c7",
+                        "surface": "#171309",
+                        "on-background": "#ebe1d0",
+                        "on-primary": "#3d2f00",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "on-secondary-fixed-variant": "#474646",
+                        "tertiary-fixed": "#e2e2e2",
+                        "tertiary-container": "#d2d3d3",
+                        "on-secondary": "#313030",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#393428",
+                        "primary-fixed-dim": "#f0c100",
+                        "on-tertiary": "#2f3131",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-tertiary-container": "#595b5b",
+                        "surface-container": "#231f14",
+                        "secondary-container": "#4a4949",
+                        "primary-container": "#ffcd00",
+                        "error-container": "#93000a",
+                        "on-surface-variant": "#d1c5ab",
+                        "on-secondary-container": "#bab8b7",
+                        "inverse-on-surface": "#353024",
+                        "surface-container-highest": "#393428",
+                        "primary-fixed": "#ffe089",
+                        "primary": "#ffeec5",
+                        "inverse-primary": "#735c00",
+                        "on-surface": "#ebe1d0",
+                        "surface-container-low": "#1f1b10",
+                        "outline": "#9a9078",
+                        "surface-tint": "#f0c100",
+                        "surface-dim": "#171309",
+                        "on-error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xl": "48px",
+                        "container-max": "1440px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "gutter": "16px",
+                        "sm": "8px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "display-lg": [
+                            "Inter"
+                        ],
+                        "headline-lg-mobile": [
+                            "Inter"
+                        ],
+                        "label-caps": [
+                            "Inter"
+                        ],
+                        "body-lg": [
+                            "Inter"
+                        ],
+                        "headline-md": [
+                            "Inter"
+                        ],
+                        "headline-lg": [
+                            "Inter"
+                        ],
+                        "data-mono": [
+                            "JetBrains Mono"
+                        ],
+                        "body-sm": [
+                            "Inter"
+                        ]
+                    },
+                    "fontSize": {
+                        "display-lg": [
+                            "48px",
+                            {
+                                "lineHeight": "56px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "800"
+                            }
+                        ],
+                        "headline-lg-mobile": [
+                            "24px",
+                            {
+                                "lineHeight": "32px",
+                                "fontWeight": "700"
+                            }
+                        ],
+                        "label-caps": [
+                            "12px",
+                            {
+                                "lineHeight": "16px",
+                                "letterSpacing": "0.05em",
+                                "fontWeight": "700"
+                            }
+                        ],
+                        "body-lg": [
+                            "16px",
+                            {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                            }
+                        ],
+                        "headline-md": [
+                            "20px",
+                            {
+                                "lineHeight": "28px",
+                                "fontWeight": "600"
+                            }
+                        ],
+                        "headline-lg": [
+                            "32px",
+                            {
+                                "lineHeight": "40px",
+                                "fontWeight": "700"
+                            }
+                        ],
+                        "data-mono": [
+                            "14px",
+                            {
+                                "lineHeight": "20px",
+                                "fontWeight": "500"
+                            }
+                        ],
+                        "body-sm": [
+                            "14px",
+                            {
+                                "lineHeight": "20px",
+                                "fontWeight": "400"
+                            }
+                        ]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .icon-fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Custom scrollbar for data tables */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #110e05;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #393428;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4e4632;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-surface font-body-lg flex min-h-screen">
+    <!-- Side Navigation Shell -->
+    <nav
+        class="hidden md:flex flex-col bg-surface-container-lowest fixed left-0 top-0 h-full w-64 border-r-2 border-outline-variant z-40">
+        <div class="p-lg border-b-2 border-outline-variant">
+            <h1 class="font-headline-md text-headline-md font-black text-primary">HEAVY-DUTY FLEET</h1>
+        </div>
+        <div class="p-lg flex items-center gap-md border-b-2 border-outline-variant">
+            <div class="w-12 h-12 bg-surface-variant rounded flex items-center justify-center">
+                <span class="material-symbols-outlined icon-fill text-primary text-2xl">account_circle</span>
+            </div>
+            <div>
+                <p class="font-headline-md text-headline-md text-on-surface leading-tight">Unit 01</p>
+                <p class="font-body-sm text-body-sm text-secondary">Site North-Alpha</p>
+            </div>
+        </div>
+        <ul class="flex flex-col flex-grow py-md">
+            <li>
+                <a class="flex items-center gap-md px-lg py-md text-secondary font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                    Dashboard
+                </a>
+            </li>
+            <li>
+                <a class="flex items-center gap-md px-lg py-md text-secondary font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="conveyor_belt">conveyor_belt</span>
+                    Equipment
+                </a>
+            </li>
+            <li>
+                <a class="flex items-center gap-md px-lg py-md bg-primary-container text-on-primary-container font-bold border-l-4 border-primary font-label-caps text-label-caps transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined icon-fill" data-icon="swap_horiz">swap_horiz</span>
+                    Check-in/out
+                </a>
+            </li>
+            <li>
+                <a class="flex items-center gap-md px-lg py-md text-secondary font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+                    Analytics
+                </a>
+            </li>
+            <li>
+                <a class="flex items-center gap-md px-lg py-md text-secondary font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="warning">warning</span>
+                    Alerts
+                </a>
+            </li>
+            <li>
+                <a class="flex items-center gap-md px-lg py-md text-secondary font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="error">error</span>
+                    Anomalies
+                </a>
+            </li>
+            <li>
+                <a class="flex items-center gap-md px-lg py-md text-secondary font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="query_stats">query_stats</span>
+                    Forecast
+                </a>
+            </li>
+            <li>
+                <a class="flex items-center gap-md px-lg py-md text-secondary font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="eco">eco</span>
+                    Carbon
+                </a>
+            </li>
+        </ul>
+    </nav>
+    <!-- Main Content Area -->
+    <main class="flex-grow md:ml-64 p-4 md:p-lg lg:p-xl overflow-y-auto">
+        <!-- Header -->
+        <header class="mb-lg flex justify-between items-end">
+            <div>
+                <h2 class="font-display-lg text-display-lg text-on-surface mb-xs">Transfer Log</h2>
+                <p class="font-body-lg text-body-lg text-secondary">Manage equipment dispatch and retrieval.</p>
+            </div>
+            <div class="flex gap-sm">
+                <button
+                    class="bg-surface-variant text-on-surface border border-outline-variant px-md py-sm font-label-caps text-label-caps hover:bg-surface-container-highest flex items-center gap-sm transition-colors rounded">
+                    <span class="material-symbols-outlined text-lg">history</span>
+                    Audit Log
+                </button>
+            </div>
+        </header>
+        <!-- Main Layout Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+            <!-- Left Column: Actions -->
+            <div class="lg:col-span-5 flex flex-col gap-lg">
+                <!-- Quick Scan Widget -->
+                <div
+                    class="bg-[#111111] border border-[#2E2E2E] p-lg flex flex-col gap-md relative overflow-hidden group">
+                    <!-- Accent top border -->
+                    <div class="absolute top-0 left-0 w-full h-1 bg-primary"></div>
+                    <h3 class="font-headline-md text-headline-md flex items-center gap-sm">
+                        <span class="material-symbols-outlined text-primary">qr_code_scanner</span>
+                        Quick Scan
+                    </h3>
+                    <div class="flex flex-col gap-sm">
+                        <label class="font-label-caps text-label-caps text-secondary" for="equip-id">Equipment ID /
+                            Barcode</label>
+                        <div class="flex gap-sm">
+                            <input
+                                class="bg-black border border-[#2E2E2E] text-on-surface p-sm font-data-mono text-data-mono w-full focus:outline-none focus:border-primary transition-colors"
+                                id="equip-id" placeholder="e.g. EX-240-B" type="text" />
+                            <button
+                                class="bg-primary text-black font-bold font-label-caps text-label-caps px-lg hover:bg-primary-fixed transition-colors">ENTER</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Checkout Form Workflow -->
+                <div class="bg-[#111111] border border-[#2E2E2E] flex flex-col flex-grow">
+                    <div class="border-b border-[#2E2E2E] p-md flex items-center gap-sm bg-surface-container-highest">
+                        <span class="material-symbols-outlined text-secondary">assignment_ind</span>
+                        <h3 class="font-headline-md text-headline-md">Manual Checkout</h3>
+                    </div>
+                    <div class="p-lg flex flex-col gap-lg">
+                        <!-- Step Indicator -->
+                        <div class="flex items-center justify-between mb-sm">
+                            <div class="flex-1 h-1 bg-primary"></div>
+                            <div class="w-2 h-2 bg-primary rounded-full mx-1"></div>
+                            <div class="flex-1 h-1 bg-primary"></div>
+                            <div class="w-2 h-2 bg-primary rounded-full mx-1"></div>
+                            <div class="flex-1 h-1 bg-[#2E2E2E]"></div>
+                        </div>
+                        <!-- Form Fields -->
+                        <div class="grid grid-cols-1 gap-md">
+                            <div class="flex flex-col gap-xs">
+                                <label class="font-label-caps text-label-caps text-secondary">Selected Equipment</label>
+                                <div
+                                    class="bg-black border border-[#2E2E2E] p-sm font-data-mono text-data-mono flex items-center justify-between">
+                                    <span>DOZER-D8T-042</span>
+                                    <span
+                                        class="text-secondary cursor-pointer hover:text-primary material-symbols-outlined text-sm">edit</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-xs">
+                                <label class="font-label-caps text-label-caps text-secondary">Operator ID</label>
+                                <select
+                                    class="bg-black border border-[#2E2E2E] text-on-surface p-sm font-body-sm text-body-sm focus:outline-none focus:border-primary transition-colors appearance-none">
+                                    <option>Select Operator...</option>
+                                    <option>OP-9021 (Jenkins, T.)</option>
+                                    <option>OP-114A (Vasquez, M.)</option>
+                                    <option>OP-773X (Chen, D.)</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-md">
+                                <div class="flex flex-col gap-xs">
+                                    <label class="font-label-caps text-label-caps text-secondary">Destination
+                                        Site</label>
+                                    <select
+                                        class="bg-black border border-[#2E2E2E] text-on-surface p-sm font-body-sm text-body-sm focus:outline-none focus:border-primary transition-colors appearance-none">
+                                        <option>Sector 7G</option>
+                                        <option>Quarry North</option>
+                                        <option>Tunnel B</option>
+                                    </select>
+                                </div>
+                                <div class="flex flex-col gap-xs">
+                                    <label class="font-label-caps text-label-caps text-secondary">Est. Duration
+                                        (Hrs)</label>
+                                    <input
+                                        class="bg-black border border-[#2E2E2E] text-on-surface p-sm font-data-mono text-data-mono focus:outline-none focus:border-primary transition-colors"
+                                        type="number" value="8" />
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-xs">
+                                <label class="font-label-caps text-label-caps text-secondary flex items-center gap-xs">
+                                    <span class="material-symbols-outlined text-sm text-primary">speed</span>
+                                    Initial Hour Meter Reading
+                                </label>
+                                <input
+                                    class="bg-black border border-[#2E2E2E] text-primary p-sm font-data-mono text-data-mono text-lg focus:outline-none focus:border-primary transition-colors text-right"
+                                    type="text" value="14,209.5" />
+                            </div>
+                        </div>
+                        <!-- Action Buttons -->
+                        <div class="mt-auto pt-md flex gap-md">
+                            <button
+                                class="flex-1 bg-transparent border-2 border-outline-variant text-on-surface font-bold font-label-caps text-label-caps py-sm hover:border-primary transition-colors">CANCEL</button>
+                            <button
+                                class="flex-1 bg-primary text-black font-bold font-label-caps text-label-caps py-sm hover:bg-primary-fixed transition-colors flex items-center justify-center gap-sm">
+                                DISPATCH
+                                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Right Column: Recent Activity Log -->
+            <div class="lg:col-span-7 bg-[#111111] border border-[#2E2E2E] flex flex-col">
+                <div
+                    class="border-b border-[#2E2E2E] p-md flex items-center justify-between bg-surface-container-highest">
+                    <div class="flex items-center gap-sm">
+                        <span class="material-symbols-outlined text-secondary">list_alt</span>
+                        <h3 class="font-headline-md text-headline-md">Recent Activity</h3>
+                    </div>
+                    <div class="flex gap-sm">
+                        <span
+                            class="bg-surface-variant text-secondary px-2 py-1 text-xs font-data-mono rounded">LIVE</span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-surface-container-lowest border-b border-[#2E2E2E]">
+                                <th class="p-sm font-label-caps text-label-caps text-secondary">Time</th>
+                                <th class="p-sm font-label-caps text-label-caps text-secondary">Event</th>
+                                <th class="p-sm font-label-caps text-label-caps text-secondary">Equip ID</th>
+                                <th class="p-sm font-label-caps text-label-caps text-secondary">Operator</th>
+                                <th class="p-sm font-label-caps text-label-caps text-secondary text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="font-data-mono text-data-mono">
+                            <!-- Row 1 -->
+                            <tr
+                                class="border-b border-[#2E2E2E] hover:bg-[#1A1A1A] transition-colors cursor-pointer group">
+                                <td class="p-sm text-secondary">08:42:11</td>
+                                <td class="p-sm"><span class="text-error">Check-In</span></td>
+                                <td class="p-sm font-bold text-on-surface">EX-200-A</td>
+                                <td class="p-sm text-secondary">OP-9021</td>
+                                <td class="p-sm text-right">
+                                    <span class="inline-block bg-error text-black px-2 py-0.5 font-bold text-xs">MAINT
+                                        REQ</span>
+                                </td>
+                            </tr>
+                            <!-- Row 2 -->
+                            <tr
+                                class="border-b border-[#2E2E2E] hover:bg-[#1A1A1A] transition-colors cursor-pointer group">
+                                <td class="p-sm text-secondary">08:15:00</td>
+                                <td class="p-sm"><span class="text-primary">Check-Out</span></td>
+                                <td class="p-sm font-bold text-on-surface">DOZER-D8-2</td>
+                                <td class="p-sm text-secondary">OP-114A</td>
+                                <td class="p-sm text-right">
+                                    <span
+                                        class="inline-block bg-surface-variant text-on-surface border border-[#2E2E2E] px-2 py-0.5 font-bold text-xs">DISPATCHED</span>
+                                </td>
+                            </tr>
+                            <!-- Row 3 -->
+                            <tr
+                                class="border-b border-[#2E2E2E] hover:bg-[#1A1A1A] transition-colors cursor-pointer group">
+                                <td class="p-sm text-secondary">07:55:32</td>
+                                <td class="p-sm"><span class="text-primary">Check-Out</span></td>
+                                <td class="p-sm font-bold text-on-surface">LOAD-988-1</td>
+                                <td class="p-sm text-secondary">OP-773X</td>
+                                <td class="p-sm text-right">
+                                    <span
+                                        class="inline-block bg-surface-variant text-on-surface border border-[#2E2E2E] px-2 py-0.5 font-bold text-xs">DISPATCHED</span>
+                                </td>
+                            </tr>
+                            <!-- Row 4 -->
+                            <tr
+                                class="border-b border-[#2E2E2E] hover:bg-[#1A1A1A] transition-colors cursor-pointer group">
+                                <td class="p-sm text-secondary">07:30:15</td>
+                                <td class="p-sm"><span class="text-[#00FF00]">Check-In</span></td>
+                                <td class="p-sm font-bold text-on-surface">GRDR-14M-3</td>
+                                <td class="p-sm text-secondary">OP-221B</td>
+                                <td class="p-sm text-right">
+                                    <span
+                                        class="inline-block bg-[#00FF00] text-black px-2 py-0.5 font-bold text-xs">CLEARED</span>
+                                </td>
+                            </tr>
+                            <!-- Row 5 -->
+                            <tr
+                                class="border-b border-[#2E2E2E] hover:bg-[#1A1A1A] transition-colors cursor-pointer group">
+                                <td class="p-sm text-secondary">06:45:00</td>
+                                <td class="p-sm"><span class="text-primary">Check-Out</span></td>
+                                <td class="p-sm font-bold text-on-surface">EX-345-C</td>
+                                <td class="p-sm text-secondary">OP-404C</td>
+                                <td class="p-sm text-right">
+                                    <span
+                                        class="inline-block bg-surface-variant text-on-surface border border-[#2E2E2E] px-2 py-0.5 font-bold text-xs">DISPATCHED</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>
