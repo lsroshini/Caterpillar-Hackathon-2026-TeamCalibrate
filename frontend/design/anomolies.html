@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Anomalies Detection - Heavy-Duty Fleet</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#c8c6c5",
+                        "on-primary-fixed-variant": "#574500",
+                        "on-primary-container": "#6f5800",
+                        "background": "#171309",
+                        "surface-bright": "#3e392c",
+                        "outline-variant": "#4e4632",
+                        "tertiary": "#efefef",
+                        "surface-container-lowest": "#110e05",
+                        "on-primary-fixed": "#241a00",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-error": "#690005",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "inverse-surface": "#ebe1d0",
+                        "surface-container-high": "#2e2a1e",
+                        "tertiary-fixed-dim": "#c6c6c7",
+                        "surface": "#171309",
+                        "on-background": "#ebe1d0",
+                        "on-primary": "#3d2f00",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "on-secondary-fixed-variant": "#474646",
+                        "tertiary-fixed": "#e2e2e2",
+                        "tertiary-container": "#d2d3d3",
+                        "on-secondary": "#313030",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#393428",
+                        "primary-fixed-dim": "#f0c100",
+                        "on-tertiary": "#2f3131",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-tertiary-container": "#595b5b",
+                        "surface-container": "#231f14",
+                        "secondary-container": "#4a4949",
+                        "primary-container": "#ffcd00",
+                        "error-container": "#93000a",
+                        "on-surface-variant": "#d1c5ab",
+                        "on-secondary-container": "#bab8b7",
+                        "inverse-on-surface": "#353024",
+                        "surface-container-highest": "#393428",
+                        "primary-fixed": "#ffe089",
+                        "primary": "#ffeec5",
+                        "inverse-primary": "#735c00",
+                        "on-surface": "#ebe1d0",
+                        "surface-container-low": "#1f1b10",
+                        "outline": "#9a9078",
+                        "surface-tint": "#f0c100",
+                        "surface-dim": "#171309",
+                        "on-error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xl": "48px",
+                        "container-max": "1440px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "gutter": "16px",
+                        "sm": "8px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "data-mono": ["JetBrains Mono"],
+                        "body-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                },
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1;
+        }
+
+        /* Custom scrollbar for functional aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #110e05;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #393428;
+            border: 1px solid #4e4632;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ffcd00;
+        }
+
+        .chart-grid {
+            background-image: linear-gradient(#2e2a1e 1px, transparent 1px), linear-gradient(90deg, #2e2a1e 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-surface font-body-lg antialiased flex h-screen overflow-hidden">
+    <!-- SideNavBar -->
+    <nav
+        class="hidden md:flex fixed left-0 top-0 h-full flex-col border-r-2 border-outline-variant z-40 bg-surface-container-lowest dark:bg-surface-container-lowest w-64">
+        <div class="p-lg border-b-2 border-outline-variant">
+            <div class="flex items-center gap-md">
+                <img alt="Operator Profile" class="w-12 h-12 rounded-full border-2 border-primary object-cover"
+                    data-alt="A stark, high-contrast industrial portrait of a fleet operator in a dimly lit control room. The scene uses dramatic shadows and a functional brutalist aesthetic with deep blacks and stark whites. The mood is serious and focused, typical of a high-stakes environment."
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-OHKDylQadwZSR-_qzJCxxiM0Ff_uUxz4QuAnjAJbRTgwbhFi3l0G79KsYiiDHLgUHXA8CKaKf1bIu5ASfOx3uOrk9-HJX6Sg6Jle7RiUZVaVqY9DAfErmaw8mY85agYNsnp4_DeshztQ6QRja1ZJH2OtYEj3ES9OBl7a8U4ydODV-d_wQXEQskyOPXLw21WvCgXbptcFyOYVzr_kI3JqM09awvG6kFj2BIWv7u-wt4bJLHFnwuoC" />
+                <div>
+                    <h2 class="font-headline-md text-headline-md font-black text-primary">Unit 01</h2>
+                    <p class="font-label-caps text-label-caps text-on-surface-variant">Site North-Alpha</p>
+                </div>
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto py-md flex flex-col gap-xs">
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                Dashboard
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="conveyor_belt">conveyor_belt</span>
+                Equipment
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="swap_horiz">swap_horiz</span>
+                Check-in/out
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+                Analytics
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="warning">warning</span>
+                Alerts
+            </a>
+            <a class="bg-primary-container text-on-primary-container font-bold border-l-4 border-primary flex items-center gap-md px-lg py-md font-label-caps text-label-caps transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="error">error</span>
+                Anomalies
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="query_stats">query_stats</span>
+                Forecast
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md font-label-caps text-label-caps hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="eco">eco</span>
+                Carbon
+            </a>
+        </div>
+    </nav>
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col md:ml-64 w-full h-full relative">
+        <!-- TopNavBar (Mobile mainly, but structural element) -->
+        <header
+            class="flex justify-between items-center w-full px-lg h-16 bg-background z-50 border-b-2 border-outline-variant md:hidden">
+            <h1
+                class="font-headline-md text-headline-md font-bold text-primary-container dark:text-primary-fixed-dim tracking-tight">
+                HEAVY-DUTY FLEET</h1>
+            <div class="flex items-center gap-md">
+                <button
+                    class="text-primary dark:text-primary-fixed-dim hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-colors p-sm active:opacity-80 transition-all">
+                    <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+                </button>
+            </div>
+        </header>
+        <!-- Content Canvas -->
+        <div class="flex-1 overflow-y-auto p-md md:p-lg bg-background">
+            <div class="max-w-container-max mx-auto space-y-lg">
+                <!-- Page Header -->
+                <div
+                    class="flex flex-col md:flex-row justify-between items-start md:items-end border-b-2 border-outline-variant pb-md gap-md">
+                    <div>
+                        <h1 class="font-display-lg text-display-lg text-on-surface uppercase mb-xs tracking-tight">
+                            Anomalies Detected</h1>
+                        <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">AI-driven pattern
+                            recognition has identified critical deviations in fleet behavior. Immediate review required
+                            to prevent operational loss.</p>
+                    </div>
+                    <div class="flex gap-sm">
+                        <button
+                            class="bg-surface-container-highest text-on-surface font-label-caps text-label-caps px-md py-sm border border-outline-variant hover:border-primary transition-colors flex items-center gap-xs">
+                            <span class="material-symbols-outlined text-[16px]"
+                                data-icon="filter_list">filter_list</span>
+                            FILTER
+                        </button>
+                        <button
+                            class="bg-primary text-on-primary font-label-caps text-label-caps px-md py-sm hover:bg-primary-fixed-dim transition-colors font-bold uppercase">
+                            EXPORT REPORT
+                        </button>
+                    </div>
+                </div>
+                <!-- Bento Grid Layout -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-md md:gap-lg">
+                    <!-- Primary Anomaly Card - High Impact -->
+                    <div
+                        class="md:col-span-8 bg-surface-container-lowest border border-outline-variant border-t-4 border-t-error p-lg flex flex-col gap-md relative overflow-hidden group hover:border-l-2 hover:border-l-primary transition-all">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div
+                                    class="bg-error text-on-error font-label-caps text-label-caps px-sm py-xs inline-block mb-sm font-bold uppercase">
+                                    CRITICAL DEVIATION</div>
+                                <h3 class="font-headline-lg text-headline-lg text-on-surface m-0 tracking-tight">EXC-882
+                                    (Excavator)</h3>
+                                <p class="font-data-mono text-data-mono text-on-surface-variant">Location: Sector 4 G
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-label-caps text-label-caps text-on-surface-variant mb-xs">Deviation Score
+                                </p>
+                                <p class="font-display-lg text-display-lg text-error m-0 leading-none">94<span
+                                        class="text-headline-md">%</span></p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-md border-y border-outline-variant py-md my-sm">
+                            <div>
+                                <p class="font-label-caps text-label-caps text-on-surface-variant">Observed Behavior</p>
+                                <p class="font-headline-md text-headline-md text-on-surface">Spike in fuel consumption
+                                    during idle periods.</p>
+                            </div>
+                            <div>
+                                <p class="font-label-caps text-label-caps text-on-surface-variant">Likely Cause</p>
+                                <p class="font-headline-md text-headline-md text-error flex items-center gap-xs">
+                                    <span class="material-symbols-outlined text-[20px]"
+                                        data-icon="local_gas_station">local_gas_station</span>
+                                    Potential Fuel Theft
+                                </p>
+                            </div>
+                        </div>
+                        <!-- Mini Chart Area -->
+                        <div class="h-32 w-full chart-grid relative mt-auto border border-outline-variant bg-[#111111]">
+                            <!-- Simulated Graph Line -->
+                            <svg class="absolute inset-0 w-full h-full" preserveaspectratio="none"
+                                viewbox="0 0 100 100">
+                                <path d="M0,80 L20,75 L40,82 L60,20 L80,15 L100,10" fill="none" stroke="#ffb4ab"
+                                    stroke-dasharray="4" stroke-width="2"></path>
+                                <path d="M0,85 L20,83 L40,84 L60,82 L80,85 L100,83" fill="none" stroke="#9a9078"
+                                    stroke-width="1"></path>
+                            </svg>
+                            <div class="absolute bottom-2 left-2 flex gap-sm">
+                                <div
+                                    class="flex items-center gap-xs font-data-mono text-[10px] text-on-surface-variant">
+                                    <div class="w-2 h-2 bg-outline rounded-full"></div> Baseline
+                                </div>
+                                <div class="flex items-center gap-xs font-data-mono text-[10px] text-error">
+                                    <div class="w-2 h-2 bg-error rounded-full"></div> Actual
+                                </div>
+                            </div>
+                        </div>
+                        <button
+                            class="w-full bg-surface-container-highest border border-outline-variant py-sm font-label-caps text-label-caps text-on-surface hover:border-primary transition-colors mt-sm uppercase font-bold tracking-widest">
+                            Isolate Unit Data
+                        </button>
+                    </div>
+                    <!-- Secondary Anomaly Card -->
+                    <div
+                        class="md:col-span-4 bg-surface-container-lowest border border-outline-variant border-t-4 border-t-surface-tint p-lg flex flex-col gap-md hover:border-l-2 hover:border-l-primary transition-all">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div
+                                    class="bg-surface-tint text-on-primary-fixed font-label-caps text-label-caps px-sm py-xs inline-block mb-sm font-bold uppercase">
+                                    HIGH ANOMALY</div>
+                                <h3 class="font-headline-md text-headline-md text-on-surface m-0 tracking-tight">DT-401
+                                    (Dump Truck)</h3>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-display-lg text-display-lg text-surface-tint m-0 leading-none">78<span
+                                        class="text-headline-md text-surface-tint">%</span></p>
+                            </div>
+                        </div>
+                        <div class="border-y border-outline-variant py-sm flex-1 flex flex-col justify-center">
+                            <p class="font-label-caps text-label-caps text-on-surface-variant mb-xs">Likely Cause</p>
+                            <p class="font-body-lg text-body-lg text-on-surface mb-md">Irregular operating hours outside
+                                scheduled shifts.</p>
+                            <div
+                                class="w-full h-12 bg-surface-container flex items-center border border-outline-variant p-xs gap-xs">
+                                <div class="h-full flex-1 bg-outline-variant opacity-20"></div>
+                                <div class="h-full flex-1 bg-outline-variant opacity-20"></div>
+                                <div class="h-full flex-1 bg-surface-tint"></div>
+                                <div class="h-full flex-1 bg-surface-tint opacity-50"></div>
+                                <div class="h-full flex-1 bg-outline-variant opacity-20"></div>
+                            </div>
+                            <p class="font-data-mono text-[10px] text-on-surface-variant mt-xs text-right">Time
+                                Distribution</p>
+                        </div>
+                        <button
+                            class="w-full bg-transparent border border-surface-tint py-sm font-label-caps text-label-caps text-surface-tint hover:bg-surface-tint hover:text-on-primary-fixed transition-colors mt-auto uppercase font-bold tracking-widest">
+                            Review Schedule
+                        </button>
+                    </div>
+                    <!-- Tertiary Anomaly Card -->
+                    <div
+                        class="md:col-span-4 bg-surface-container-lowest border border-outline-variant p-lg flex flex-col gap-md hover:border-l-2 hover:border-l-primary transition-all">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-headline-md text-headline-md text-on-surface m-0 tracking-tight">LD-112
+                                    (Loader)</h3>
+                                <p class="font-data-mono text-data-mono text-on-surface-variant">Sensor: Temp-Core-A</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-headline-lg text-headline-lg text-on-surface m-0 leading-none">62<span
+                                        class="text-body-sm text-on-surface-variant">%</span></p>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-label-caps text-label-caps text-on-surface-variant mb-xs">Likely Cause</p>
+                            <p class="font-body-lg text-body-lg text-on-surface flex items-center gap-xs">
+                                <span class="material-symbols-outlined text-[16px] text-error"
+                                    data-icon="thermostat">thermostat</span>
+                                Sensor Calibration Fault
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Quaternary Anomaly Card -->
+                    <div
+                        class="md:col-span-4 bg-surface-container-lowest border border-outline-variant p-lg flex flex-col gap-md hover:border-l-2 hover:border-l-primary transition-all">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-headline-md text-headline-md text-on-surface m-0 tracking-tight">GEN-05
+                                    (Generator)</h3>
+                                <p class="font-data-mono text-data-mono text-on-surface-variant">Metric: Output Variance
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-headline-lg text-headline-lg text-on-surface m-0 leading-none">58<span
+                                        class="text-body-sm text-on-surface-variant">%</span></p>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-label-caps text-label-caps text-on-surface-variant mb-xs">Likely Cause</p>
+                            <p class="font-body-lg text-body-lg text-on-surface flex items-center gap-xs">
+                                <span class="material-symbols-outlined text-[16px] text-surface-tint"
+                                    data-icon="bolt">bolt</span>
+                                Load Fluctuation
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Quinary Anomaly Card -->
+                    <div
+                        class="md:col-span-4 bg-surface-container-lowest border border-outline-variant p-lg flex flex-col gap-md hover:border-l-2 hover:border-l-primary transition-all">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-headline-md text-headline-md text-on-surface m-0 tracking-tight">CR-02
+                                    (Crane)</h3>
+                                <p class="font-data-mono text-data-mono text-on-surface-variant">Metric: Cycle Time</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-headline-lg text-headline-lg text-on-surface m-0 leading-none">51<span
+                                        class="text-body-sm text-on-surface-variant">%</span></p>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-label-caps text-label-caps text-on-surface-variant mb-xs">Likely Cause</p>
+                            <p class="font-body-lg text-body-lg text-on-surface flex items-center gap-xs">
+                                <span class="material-symbols-outlined text-[16px] text-secondary"
+                                    data-icon="engineering">engineering</span>
+                                Operator Inefficiency
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

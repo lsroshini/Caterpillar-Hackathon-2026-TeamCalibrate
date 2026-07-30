@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Carbon &amp; Sustainability Tracking - HEAVY-DUTY FLEET</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#c8c6c5",
+                        "on-primary-fixed-variant": "#574500",
+                        "on-primary-container": "#6f5800",
+                        "background": "#171309",
+                        "surface-bright": "#3e392c",
+                        "outline-variant": "#4e4632",
+                        "tertiary": "#efefef",
+                        "surface-container-lowest": "#110e05",
+                        "on-primary-fixed": "#241a00",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-error": "#690005",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "inverse-surface": "#ebe1d0",
+                        "surface-container-high": "#2e2a1e",
+                        "tertiary-fixed-dim": "#c6c6c7",
+                        "surface": "#171309",
+                        "on-background": "#ebe1d0",
+                        "on-primary": "#3d2f00",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "on-secondary-fixed-variant": "#474646",
+                        "tertiary-fixed": "#e2e2e2",
+                        "tertiary-container": "#d2d3d3",
+                        "on-secondary": "#313030",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#393428",
+                        "primary-fixed-dim": "#f0c100",
+                        "on-tertiary": "#2f3131",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-tertiary-container": "#595b5b",
+                        "surface-container": "#231f14",
+                        "secondary-container": "#4a4949",
+                        "primary-container": "#ffcd00",
+                        "error-container": "#93000a",
+                        "on-surface-variant": "#d1c5ab",
+                        "on-secondary-container": "#bab8b7",
+                        "inverse-on-surface": "#353024",
+                        "surface-container-highest": "#393428",
+                        "primary-fixed": "#ffe089",
+                        "primary": "#ffeec5",
+                        "inverse-primary": "#735c00",
+                        "on-surface": "#ebe1d0",
+                        "surface-container-low": "#1f1b10",
+                        "outline": "#9a9078",
+                        "surface-tint": "#f0c100",
+                        "surface-dim": "#171309",
+                        "on-error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xl": "48px",
+                        "container-max": "1440px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "gutter": "16px",
+                        "sm": "8px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "display-lg": [
+                            "Inter"
+                        ],
+                        "headline-lg-mobile": [
+                            "Inter"
+                        ],
+                        "label-caps": [
+                            "Inter"
+                        ],
+                        "body-lg": [
+                            "Inter"
+                        ],
+                        "headline-md": [
+                            "Inter"
+                        ],
+                        "headline-lg": [
+                            "Inter"
+                        ],
+                        "data-mono": [
+                            "JetBrains Mono"
+                        ],
+                        "body-sm": [
+                            "Inter"
+                        ]
+                    },
+                    "fontSize": {
+                        "display-lg": [
+                            "48px",
+                            {
+                                "lineHeight": "56px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "800"
+                            }
+                        ],
+                        "headline-lg-mobile": [
+                            "24px",
+                            {
+                                "lineHeight": "32px",
+                                "fontWeight": "700"
+                            }
+                        ],
+                        "label-caps": [
+                            "12px",
+                            {
+                                "lineHeight": "16px",
+                                "letterSpacing": "0.05em",
+                                "fontWeight": "700"
+                            }
+                        ],
+                        "body-lg": [
+                            "16px",
+                            {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                            }
+                        ],
+                        "headline-md": [
+                            "20px",
+                            {
+                                "lineHeight": "28px",
+                                "fontWeight": "600"
+                            }
+                        ],
+                        "headline-lg": [
+                            "32px",
+                            {
+                                "lineHeight": "40px",
+                                "fontWeight": "700"
+                            }
+                        ],
+                        "data-mono": [
+                            "14px",
+                            {
+                                "lineHeight": "20px",
+                                "fontWeight": "500"
+                            }
+                        ],
+                        "body-sm": [
+                            "14px",
+                            {
+                                "lineHeight": "20px",
+                                "fontWeight": "400"
+                            }
+                        ]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            background-color: #000000;
+            /* Force pure black background as per brand */
+            color: #ebe1d0;
+        }
+
+        /* Custom scrollbar for data tables */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #111111;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #404040;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f0c100;
+        }
+    </style>
+</head>
+
+<body class="bg-[#000000] text-on-surface antialiased min-h-screen flex">
+    <!-- SideNavBar (Desktop only) -->
+    <nav
+        class="hidden md:flex bg-surface-container-lowest dark:bg-surface-container-lowest text-primary dark:text-primary-fixed-dim font-label-caps text-label-caps docked full-height left-0 w-64 border-r-2 border-outline-variant flat no shadows fixed left-0 top-0 h-full flex flex-col border-r-2 border-outline-variant z-40">
+        <div class="p-lg border-b-2 border-outline-variant">
+            <h2 class="font-headline-md text-headline-md font-black text-primary truncate">Unit 01</h2>
+            <p class="text-secondary dark:text-secondary-fixed-dim truncate">Site North-Alpha</p>
+        </div>
+        <ul class="flex-grow py-md flex flex-col">
+            <li>
+                <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                    Dashboard
+                </a>
+            </li>
+            <li>
+                <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="conveyor_belt">conveyor_belt</span>
+                    Equipment
+                </a>
+            </li>
+            <li>
+                <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="swap_horiz">swap_horiz</span>
+                    Check-in/out
+                </a>
+            </li>
+            <li>
+                <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+                    Analytics
+                </a>
+            </li>
+            <li>
+                <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="warning">warning</span>
+                    Alerts
+                </a>
+            </li>
+            <li>
+                <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="error">error</span>
+                    Anomalies
+                </a>
+            </li>
+            <li>
+                <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="query_stats">query_stats</span>
+                    Forecast
+                </a>
+            </li>
+            <li>
+                <a class="bg-primary-container text-on-primary-container font-bold border-l-4 border-primary flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                    href="#">
+                    <span class="material-symbols-outlined" data-icon="eco">eco</span>
+                    Carbon
+                </a>
+            </li>
+        </ul>
+        <div class="p-lg border-t-2 border-outline-variant flex items-center gap-md">
+            <div class="w-10 h-10 rounded-full bg-cover bg-center border border-outline-variant"
+                data-alt="A gritty, high-contrast headshot of an industrial site operator wearing safety gear. Dark mode aesthetic, heavy shadows, illuminated by harsh construction lighting. Solid background."
+                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCnCUWAts8Lf0QMnQJf09vvvVPjqXrc7buW-4rkQhvTwLtDThcqStexJD93QFdJyPq6eaNyaexZLgUEKRUshb_Tv4v0cFRFgy2OwQ3RRD81pKwDqOL66ctKf9ras_UX9axzPFnIgYr4FoScLcYCVq3_-23G3iu_hwwOy7SVVMKEyBF2L0Jp__uxy9vA6R4xBjNUHz0CCOJBwAD8uPkNKBUlLbBOAi950NydTNrW3SU-8lPnbpU-xsTv')">
+            </div>
+            <span class="text-secondary dark:text-secondary-fixed-dim truncate">Operator Profile</span>
+        </div>
+    </nav>
+    <!-- Main Content Area -->
+    <main class="flex-grow md:ml-64 flex flex-col min-h-screen bg-[#000000]">
+        <!-- TopNavBar -->
+        <header
+            class="bg-background dark:bg-background text-primary dark:text-primary-fixed-dim font-headline-md text-headline-md docked full-width top-0 border-b-2 border-outline-variant flat no shadows flex justify-between items-center w-full px-lg h-16 bg-background z-50 sticky top-0">
+            <div class="flex items-center gap-md">
+                <span
+                    class="md:hidden material-symbols-outlined cursor-pointer hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-colors p-2 rounded"
+                    data-icon="menu">menu</span>
+                <span
+                    class="font-headline-md text-headline-md font-bold text-primary-container dark:text-primary-fixed-dim">HEAVY-DUTY
+                    FLEET</span>
+            </div>
+            <div class="flex items-center gap-md">
+                <button
+                    class="hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-colors active:opacity-80 transition-all p-2 rounded flex items-center justify-center">
+                    <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+                </button>
+            </div>
+        </header>
+        <!-- Canvas -->
+        <div class="p-lg md:p-[24px] grid grid-cols-1 md:grid-cols-12 gap-lg max-w-container-max mx-auto w-full">
+            <!-- Page Header -->
+            <div class="col-span-1 md:col-span-12 mb-md">
+                <h1 class="font-display-lg text-display-lg mb-xs">Carbon &amp; Sustainability</h1>
+                <p class="font-body-lg text-body-lg text-secondary">Monitoring fleet emissions and tracking progress
+                    towards Net Zero targets.</p>
+            </div>
+            <!-- Key Metric: Total Emissions -->
+            <div
+                class="col-span-1 md:col-span-4 bg-[#111111] border border-[#2E2E2E] p-lg flex flex-col justify-between hover:border-[#404040] transition-colors relative overflow-hidden group">
+                <div class="absolute top-0 left-0 w-full h-1 bg-error"></div>
+                <div>
+                    <h3 class="font-label-caps text-label-caps text-secondary mb-md">Total Emissions (YTD)</h3>
+                    <div class="flex items-baseline gap-sm">
+                        <span class="font-display-lg text-display-lg text-error">2,516</span>
+                        <span class="font-headline-md text-headline-md text-secondary">t CO₂</span>
+                    </div>
+                </div>
+                <div class="mt-xl flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-error" data-icon="trending_up">trending_up</span>
+                    <span class="font-data-mono text-data-mono text-error">+4.2% vs Last YTD</span>
+                </div>
+            </div>
+            <!-- Key Metric: Net Zero Progress Gauge -->
+            <div
+                class="col-span-1 md:col-span-4 bg-[#111111] border border-[#2E2E2E] p-lg flex flex-col justify-between hover:border-[#404040] transition-colors relative">
+                <div class="absolute top-0 left-0 w-full h-1 bg-primary-fixed-dim"></div>
+                <h3 class="font-label-caps text-label-caps text-secondary mb-md">Net Zero Target 2030</h3>
+                <div class="flex flex-col items-center justify-center flex-grow">
+                    <!-- Brutalist Gauge Simulation -->
+                    <div class="relative w-32 h-32 mb-md flex items-center justify-center">
+                        <svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+                            <!-- Track -->
+                            <circle cx="50" cy="50" fill="none" r="45" stroke="#2E2E2E" stroke-width="10"></circle>
+                            <!-- Progress (32%) -->
+                            <circle cx="50" cy="50" fill="none" r="45" stroke="#f0c100" stroke-dasharray="282.7"
+                                stroke-dashoffset="192.2" stroke-linecap="butt" stroke-width="10"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center flex-col">
+                            <span class="font-headline-lg text-headline-lg text-primary-fixed-dim">32%</span>
+                        </div>
+                    </div>
+                    <span class="font-data-mono text-data-mono text-secondary">Offset Progress</span>
+                </div>
+            </div>
+            <!-- Key Metric: Actionable Suggestion (Bento block) -->
+            <div
+                class="col-span-1 md:col-span-4 bg-[#111111] border border-[#2E2E2E] p-lg flex flex-col justify-between hover:border-[#f0c100] transition-colors group relative cursor-pointer">
+                <div
+                    class="absolute top-0 left-0 w-1 h-full bg-primary-fixed-dim opacity-0 group-hover:opacity-100 transition-opacity">
+                </div>
+                <div>
+                    <div class="flex items-center gap-sm mb-md text-primary-fixed-dim">
+                        <span class="material-symbols-outlined" data-icon="lightbulb"
+                            data-weight="fill">lightbulb</span>
+                        <h3 class="font-label-caps text-label-caps">Idle Time Reduction</h3>
+                    </div>
+                    <p class="font-body-lg text-body-lg text-on-surface mb-md">
+                        Reducing fleet idle time by 15% across Site North-Alpha can cut emissions by estimated <span
+                            class="font-bold text-primary-fixed-dim">124 t CO₂</span> per month.
+                    </p>
+                </div>
+                <button
+                    class="bg-primary-fixed-dim text-on-primary-fixed font-bold font-label-caps text-label-caps py-sm px-md w-max hover:bg-primary transition-colors">
+                    VIEW IDLE REPORT
+                </button>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>
