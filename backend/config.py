@@ -14,6 +14,11 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
 
+TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID", "")
+TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
+TWILIO_FROM_NUMBER = os.getenv("TWILIO_FROM_NUMBER", "")   # Twilio-provisioned sender, E.164
+ALERT_PHONE_NUMBER = os.getenv("ALERT_PHONE_NUMBER", "")   # fleet manager's number, E.164
+
 # Business constants
 CO2_FACTOR = 2.68            # kg CO2 per liter of diesel (IPCC Tier 1)
 OVERDUE_PENALTY_MULTIPLIER = 1.5  # penalty per overdue day = 1.5 x daily rate
