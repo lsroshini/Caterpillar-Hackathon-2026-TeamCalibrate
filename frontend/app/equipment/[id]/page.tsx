@@ -22,6 +22,7 @@ import {
   StatusBadge,
   SeverityChip,
 } from "@/components/shared";
+import { EquipmentQrCode } from "@/components/equipment/qr-code";
 
 export default function EquipmentDetailPage() {
   const params = useParams<{ id: string }>();
@@ -76,6 +77,12 @@ export default function EquipmentDetailPage() {
             </span>{" "}
             · OEM {detail.oemFuelRateLph} L/h
           </p>
+        </div>
+        <div className="bg-card border border-border p-4">
+          <div className="label-caps text-secondary-foreground mb-3 text-center">
+            Asset Tag
+          </div>
+          <EquipmentQrCode equipmentId={detail.id} size={140} />
         </div>
       </div>
 

@@ -14,6 +14,7 @@ import {
 } from "@/lib/api";
 import { formatDate, formatINRFull } from "@/lib/format";
 import { PanelHeader, StatusBadge } from "@/components/shared";
+import { QrScanner } from "@/components/checkout/qr-scanner";
 import { cn } from "@/lib/utils";
 
 interface Site {
@@ -26,7 +27,7 @@ interface Operator {
   name: string;
 }
 
-const METHODS = ["RFID", "QR_Scan", "Manual_Entry"] as const;
+const METHODS = ["QR_Scan", "Manual_Entry"] as const;
 
 export default function CheckoutPage() {
   const [tab, setTab] = useState<"checkout" | "checkin">("checkout");
@@ -39,12 +40,13 @@ export default function CheckoutPage() {
   const [recent, setRecent] = useState<RentalRecord[]>([]);
 
   /* Checkout form state */
-  const [method, setMethod] = useState<(typeof METHODS)[number]>("RFID");
+  const [method, setMethod] = useState<(typeof METHODS)[number]>("QR_Scan");
   const [equipmentId, setEquipmentId] = useState("");
   const [siteId, setSiteId] = useState("");
   const [operatorId, setOperatorId] = useState("");
   const [returnDate, setReturnDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   /* Check-in form state */
   const [rentalId, setRentalId] = useState("");
@@ -72,6 +74,19 @@ export default function CheckoutPage() {
   useEffect(() => {
     loadRefData();
   }, [loadRefData]);
+
+  /* Resolves a scanned QR code against the available-equipment list. */
+  function applyScannedId(code: string, source: string) {
+    const match = available.find((eq) => eq.id === code.trim());
+    if (!match) {
+      toast.error(
+        `"${code}" doesn't match any available equipment — check the tag or use manual entry.`
+      );
+      return;
+    }
+    setEquipmentId(match.id);
+    toast.success(`${match.id} identified via ${source}.`);
+  }
 
   async function submitCheckout(e: React.FormEvent) {
     e.preventDefault();
@@ -219,6 +234,20 @@ export default function CheckoutPage() {
                     ))}
                   </div>
                 </div>
+
+                {/* Capture surface for the selected method */}
+                {method === "QR_Scan" && (
+                  <button
+                    type="button"
+                    onClick={() => setScannerOpen(true)}
+                    className="flex items-center justify-center gap-2 border-2 border-dashed border-border hover:border-primary text-secondary-foreground hover:text-primary transition-colors py-4 label-caps"
+                  >
+                    <span className="material-symbols-outlined">
+                      qr_code_scanner
+                    </span>
+                    Open Camera &amp; Scan Tag
+                  </button>
+                )}
 
                 <div className="flex flex-col gap-1">
                   <label className={labelCls}>
@@ -458,6 +487,16 @@ export default function CheckoutPage() {
           </div>
         </div>
       </div>
+
+      {scannerOpen && (
+        <QrScanner
+          onScan={(data) => {
+            applyScannedId(data, "QR scan");
+            setScannerOpen(false);
+          }}
+          onClose={() => setScannerOpen(false)}
+        />
+      )}
     </div>
   );
 }
