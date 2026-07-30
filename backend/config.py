@@ -27,6 +27,9 @@ CAR_TRIP_CO2_KG = 190        # Mumbai-Delhi car trip equivalent (~1400 km)
 CORS_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+    "https://frontend-navy-two-87.vercel.app",
+    "https://frontend-l252r813a-lsroshinis-projects.vercel.app",
+    *([os.getenv("FRONTEND_URL")] if os.getenv("FRONTEND_URL") else []),
 ]
 
 CSV_PATH = BASE_DIR.parent / "rental_tracking_dataset.csv"
