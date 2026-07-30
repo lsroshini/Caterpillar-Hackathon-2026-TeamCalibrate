@@ -4,7 +4,7 @@ import json
 
 from fastapi import APIRouter, HTTPException, Query
 
-from ai.claude_client import has_api_key, narrate_anomaly
+from ai.gemini_client import has_api_key, narrate_anomaly
 from db import prisma
 from ml.anomaly_detector import AnomalyDetector
 from utils.serializers import anomaly_to_dict, rental_to_dict
@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/anomalies", tags=["anomalies"])
 
 detector = AnomalyDetector()
 
-# Cap Claude narration calls per detection run to keep latency/cost bounded
+# Cap Gemini narration calls per detection run to keep latency/cost bounded
 MAX_AI_NARRATIONS = 10
 
 

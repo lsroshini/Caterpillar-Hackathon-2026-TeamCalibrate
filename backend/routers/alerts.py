@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Query
 
-from ai.claude_client import generate_alert_digest
+from ai.gemini_client import generate_alert_digest
 from db import prisma
 from utils.serializers import alert_to_dict
 
