@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>HEAVY-DUTY FLEET - Alerts</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#c8c6c5",
+                        "on-primary-fixed-variant": "#574500",
+                        "on-primary-container": "#6f5800",
+                        "background": "#171309",
+                        "surface-bright": "#3e392c",
+                        "outline-variant": "#4e4632",
+                        "tertiary": "#efefef",
+                        "surface-container-lowest": "#110e05",
+                        "on-primary-fixed": "#241a00",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-error": "#690005",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "inverse-surface": "#ebe1d0",
+                        "surface-container-high": "#2e2a1e",
+                        "tertiary-fixed-dim": "#c6c6c7",
+                        "surface": "#171309",
+                        "on-background": "#ebe1d0",
+                        "on-primary": "#3d2f00",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "on-secondary-fixed-variant": "#474646",
+                        "tertiary-fixed": "#e2e2e2",
+                        "tertiary-container": "#d2d3d3",
+                        "on-secondary": "#313030",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#393428",
+                        "primary-fixed-dim": "#f0c100",
+                        "on-tertiary": "#2f3131",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-tertiary-container": "#595b5b",
+                        "surface-container": "#231f14",
+                        "secondary-container": "#4a4949",
+                        "primary-container": "#ffcd00",
+                        "error-container": "#93000a",
+                        "on-surface-variant": "#d1c5ab",
+                        "on-secondary-container": "#bab8b7",
+                        "inverse-on-surface": "#353024",
+                        "surface-container-highest": "#393428",
+                        "primary-fixed": "#ffe089",
+                        "primary": "#ffeec5",
+                        "inverse-primary": "#735c00",
+                        "on-surface": "#ebe1d0",
+                        "surface-container-low": "#1f1b10",
+                        "outline": "#9a9078",
+                        "surface-tint": "#f0c100",
+                        "surface-dim": "#171309",
+                        "on-error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xl": "48px",
+                        "container-max": "1440px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "gutter": "16px",
+                        "sm": "8px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "data-mono": ["JetBrains Mono"],
+                        "body-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+        }
+
+        .alert-card-critical {
+            border-top: 4px solid #ef4444;
+        }
+
+        /* Red-500 fallback for generic tailwind */
+        .alert-card-high {
+            border-top: 4px solid #f97316;
+        }
+
+        /* Orange-500 */
+        .alert-card-medium {
+            border-top: 4px solid #eab308;
+        }
+
+        /* Yellow-500 */
+        .alert-card-low {
+            border-top: 4px solid #9ca3af;
+        }
+
+        /* Gray-400 */
+
+        .chip-critical {
+            background-color: #ef4444;
+            color: #000;
+        }
+
+        .chip-high {
+            background-color: #f97316;
+            color: #000;
+        }
+
+        .chip-medium {
+            background-color: #eab308;
+            color: #000;
+        }
+
+        .chip-low {
+            background-color: #9ca3af;
+            color: #000;
+        }
+    </style>
+</head>
+
+<body class="flex flex-col md:flex-row min-h-screen selection:bg-primary-container selection:text-on-primary-container">
+    <!-- SideNavBar (Desktop) -->
+    <nav
+        class="hidden md:flex flex-col fixed left-0 top-0 h-full border-r-2 border-outline-variant z-40 bg-surface-container-lowest dark:bg-surface-container-lowest w-64">
+        <div class="p-lg border-b border-outline-variant flex items-center gap-md">
+            <div class="w-10 h-10 rounded bg-surface-variant flex items-center justify-center overflow-hidden">
+                <img alt="Operator Profile" class="w-full h-full object-cover"
+                    data-alt="A close up, high contrast industrial portrait of a site operator wearing a hard hat, set against a dark grey metallic background. The lighting is harsh and directional, emphasizing gritty texture and ruggedness. Functional brutalist aesthetic."
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPCMcbZ9eZe8arf6kGBAFUxn122Csr_VqlCWjg2Phg_cknDjxWustdo7_c_IEDJuvQxuFp3SvZg7hodro4UzXiwEoBkTrb6fl8Ng4s4b0Aoz5_JPa2IVnUC8TEHQJVkMPJek-QTu7rAqFTU0T7YO9w2bWZ32gXIsEvFK7jNkqzDvuJ16UXO_S1-HiGHp7caM-FZQ-ImEj6qZwVzisTg3QAlRBBY_GVkXhzjl8GQHR7TwZ2tsYqrXwf" />
+            </div>
+            <div>
+                <div class="font-headline-md text-headline-md text-primary dark:text-primary-fixed-dim">Unit 01</div>
+                <div class="font-body-sm text-body-sm text-secondary">Site North-Alpha</div>
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto py-md">
+            <a class="flex items-center gap-md px-lg py-md text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                <span class="font-label-caps text-label-caps">Dashboard</span>
+            </a>
+            <a class="flex items-center gap-md px-lg py-md text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="conveyor_belt">conveyor_belt</span>
+                <span class="font-label-caps text-label-caps">Equipment</span>
+            </a>
+            <a class="flex items-center gap-md px-lg py-md text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="swap_horiz">swap_horiz</span>
+                <span class="font-label-caps text-label-caps">Check-in/out</span>
+            </a>
+            <a class="flex items-center gap-md px-lg py-md text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+                <span class="font-label-caps text-label-caps">Analytics</span>
+            </a>
+            <a class="flex items-center gap-md px-lg py-md bg-primary-container text-on-primary-container font-bold border-l-4 border-primary hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="warning" data-weight="fill"
+                    style="font-variation-settings: 'FILL' 1;">warning</span>
+                <span class="font-label-caps text-label-caps">Alerts</span>
+            </a>
+            <a class="flex items-center gap-md px-lg py-md text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="error">error</span>
+                <span class="font-label-caps text-label-caps">Anomalies</span>
+            </a>
+            <a class="flex items-center gap-md px-lg py-md text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="query_stats">query_stats</span>
+                <span class="font-label-caps text-label-caps">Forecast</span>
+            </a>
+            <a class="flex items-center gap-md px-lg py-md text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" data-icon="eco">eco</span>
+                <span class="font-label-caps text-label-caps">Carbon</span>
+            </a>
+        </div>
+    </nav>
+    <!-- Main Content Area -->
+    <div class="flex-1 md:ml-64 flex flex-col min-h-screen">
+        <!-- TopNavBar -->
+        <header
+            class="flex justify-between items-center w-full px-lg h-16 bg-background z-50 border-b-2 border-outline-variant sticky top-0">
+            <div class="font-headline-md text-headline-md font-bold text-primary-container dark:text-primary-fixed-dim">
+                HEAVY-DUTY FLEET
+            </div>
+            <div class="flex items-center gap-md">
+                <div class="relative hidden sm:block">
+                    <span
+                        class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-secondary">search</span>
+                    <input
+                        class="bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm rounded px-md py-sm pl-xl focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none w-64 transition-colors placeholder:text-surface-variant"
+                        placeholder="Search..." type="text" />
+                </div>
+                <button
+                    class="p-sm text-on-surface-variant hover:bg-surface-container-highest transition-colors rounded active:opacity-80 relative">
+                    <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
+                </button>
+            </div>
+        </header>
+        <!-- Canvas -->
+        <main class="flex-1 p-md md:p-lg lg:p-xl max-w-[1440px] mx-auto w-full">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-lg gap-md">
+                <div>
+                    <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Active
+                        Alerts</h1>
+                    <p class="font-body-sm text-body-sm text-secondary mt-xs">Prioritized notifications center for fleet
+                        anomalies.</p>
+                </div>
+                <!-- Filters -->
+                <div class="flex gap-sm">
+                    <select
+                        class="bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm rounded px-md py-sm focus:border-primary-container outline-none appearance-none">
+                        <option>All Severities</option>
+                        <option>Critical</option>
+                        <option>High</option>
+                        <option>Medium</option>
+                        <option>Low</option>
+                    </select>
+                    <select
+                        class="bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm rounded px-md py-sm focus:border-primary-container outline-none appearance-none">
+                        <option>All Units</option>
+                        <option>EXC-840</option>
+                        <option>DMP-210</option>
+                        <option>LDR-004</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Alerts Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-md">
+                <!-- Alert Card: Critical -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col alert-card-critical shadow-sm hover:bg-surface-container-high transition-colors">
+                    <div class="flex justify-between items-start mb-sm">
+                        <div class="flex items-center gap-sm">
+                            <span class="material-symbols-outlined text-error" data-icon="report" data-weight="fill"
+                                style="font-variation-settings: 'FILL' 1;">report</span>
+                            <span
+                                class="font-label-caps text-label-caps px-2 py-1 rounded chip-critical">CRITICAL</span>
+                        </div>
+                        <span class="font-data-mono text-data-mono text-secondary text-xs">2m ago</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md text-on-surface mb-xs">Engine Fault: Temp Spiking</h3>
+                    <p class="font-body-sm text-body-sm text-secondary mb-md">Coolant temperature exceeded 115°C
+                        continuously for 5 minutes. Immediate shutdown advised.</p>
+                    <div
+                        class="font-data-mono text-data-mono text-secondary-fixed-dim bg-surface p-sm rounded border border-surface-variant mb-lg">
+                        Unit: EXC-840 | Loc: Sector 4G
+                    </div>
+                    <div class="mt-auto flex gap-sm">
+                        <button
+                            class="flex-1 bg-primary-container text-on-primary-container font-bold font-label-caps text-label-caps py-sm rounded hover:bg-primary-fixed transition-colors">Acknowledge</button>
+                        <button
+                            class="flex-1 border-2 border-primary-container text-primary-container font-bold font-label-caps text-label-caps py-sm rounded hover:bg-surface-container-highest transition-colors">Assign
+                            Op</button>
+                    </div>
+                </div>
+                <!-- Alert Card: High -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col alert-card-high shadow-sm hover:bg-surface-container-high transition-colors">
+                    <div class="flex justify-between items-start mb-sm">
+                        <div class="flex items-center gap-sm">
+                            <span class="material-symbols-outlined text-[#f97316]"
+                                data-icon="share_location">share_location</span>
+                            <span class="font-label-caps text-label-caps px-2 py-1 rounded chip-high">HIGH</span>
+                        </div>
+                        <span class="font-data-mono text-data-mono text-secondary text-xs">15m ago</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md text-on-surface mb-xs">Geofence Breach</h3>
+                    <p class="font-body-sm text-body-sm text-secondary mb-md">Asset departed designated operational
+                        boundary (Zone Alpha) without authorization.</p>
+                    <div
+                        class="font-data-mono text-data-mono text-secondary-fixed-dim bg-surface p-sm rounded border border-surface-variant mb-lg">
+                        Unit: DMP-210 | Spd: 45km/h
+                    </div>
+                    <div class="mt-auto flex gap-sm">
+                        <button
+                            class="flex-1 bg-primary-container text-on-primary-container font-bold font-label-caps text-label-caps py-sm rounded hover:bg-primary-fixed transition-colors">Acknowledge</button>
+                        <button
+                            class="flex-1 border-2 border-primary-container text-primary-container font-bold font-label-caps text-label-caps py-sm rounded hover:bg-surface-container-highest transition-colors">Contact
+                            Driver</button>
+                    </div>
+                </div>
+                <!-- Alert Card: Medium -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col alert-card-medium shadow-sm hover:bg-surface-container-high transition-colors">
+                    <div class="flex justify-between items-start mb-sm">
+                        <div class="flex items-center gap-sm">
+                            <span class="material-symbols-outlined text-[#eab308]"
+                                data-icon="local_gas_station">local_gas_station</span>
+                            <span class="font-label-caps text-label-caps px-2 py-1 rounded chip-medium">MEDIUM</span>
+                        </div>
+                        <span class="font-data-mono text-data-mono text-secondary text-xs">1h ago</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md text-on-surface mb-xs">Sudden Fuel Drop</h3>
+                    <p class="font-body-sm text-body-sm text-secondary mb-md">Fuel level dropped 15% within a 10-minute
+                        window while idle. Possible leak or siphoning.</p>
+                    <div
+                        class="font-data-mono text-data-mono text-secondary-fixed-dim bg-surface p-sm rounded border border-surface-variant mb-lg">
+                        Unit: LDR-004 | Lvl: 32%
+                    </div>
+                    <div class="mt-auto flex gap-sm">
+                        <button
+                            class="flex-1 bg-primary-container text-on-primary-container font-bold font-label-caps text-label-caps py-sm rounded hover:bg-primary-fixed transition-colors">Acknowledge</button>
+                        <button
+                            class="flex-1 border-2 border-primary-container text-primary-container font-bold font-label-caps text-label-caps py-sm rounded hover:bg-surface-container-highest transition-colors">Schedule
+                            Check</button>
+                    </div>
+                </div>
+                <!-- Alert Card: Low -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col alert-card-low shadow-sm hover:bg-surface-container-high transition-colors opacity-80">
+                    <div class="flex justify-between items-start mb-sm">
+                        <div class="flex items-center gap-sm">
+                            <span class="material-symbols-outlined text-secondary" data-icon="schedule">schedule</span>
+                            <span class="font-label-caps text-label-caps px-2 py-1 rounded chip-low">LOW</span>
+                        </div>
+                        <span class="font-data-mono text-data-mono text-secondary text-xs">4h ago</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md text-on-surface mb-xs">Overdue Return</h3>
+                    <p class="font-body-sm text-body-sm text-secondary mb-md">Asset scheduled for depot maintenance is
+                        45 minutes overdue for yard entry.</p>
+                    <div
+                        class="font-data-mono text-data-mono text-secondary-fixed-dim bg-surface p-sm rounded border border-surface-variant mb-lg">
+                        Unit: TRK-99 | Shift: B
+                    </div>
+                    <div class="mt-auto flex gap-sm">
+                        <button
+                            class="flex-1 border-2 border-outline-variant text-on-surface font-bold font-label-caps text-label-caps py-sm rounded hover:bg-surface-container-highest transition-colors">Dismiss</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Heavy-Duty Fleet Analytics</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#c8c6c5",
+                        "on-primary-fixed-variant": "#574500",
+                        "on-primary-container": "#6f5800",
+                        "background": "#171309",
+                        "surface-bright": "#3e392c",
+                        "outline-variant": "#4e4632",
+                        "tertiary": "#efefef",
+                        "surface-container-lowest": "#110e05",
+                        "on-primary-fixed": "#241a00",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-error": "#690005",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "inverse-surface": "#ebe1d0",
+                        "surface-container-high": "#2e2a1e",
+                        "tertiary-fixed-dim": "#c6c6c7",
+                        "surface": "#171309",
+                        "on-background": "#ebe1d0",
+                        "on-primary": "#3d2f00",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "on-secondary-fixed-variant": "#474646",
+                        "tertiary-fixed": "#e2e2e2",
+                        "tertiary-container": "#d2d3d3",
+                        "on-secondary": "#313030",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#393428",
+                        "primary-fixed-dim": "#f0c100",
+                        "on-tertiary": "#2f3131",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-tertiary-container": "#595b5b",
+                        "surface-container": "#231f14",
+                        "secondary-container": "#4a4949",
+                        "primary-container": "#ffcd00",
+                        "error-container": "#93000a",
+                        "on-surface-variant": "#d1c5ab",
+                        "on-secondary-container": "#bab8b7",
+                        "inverse-on-surface": "#353024",
+                        "surface-container-highest": "#393428",
+                        "primary-fixed": "#ffe089",
+                        "primary": "#ffeec5",
+                        "inverse-primary": "#735c00",
+                        "on-surface": "#ebe1d0",
+                        "surface-container-low": "#1f1b10",
+                        "outline": "#9a9078",
+                        "surface-tint": "#f0c100",
+                        "surface-dim": "#171309",
+                        "on-error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xl": "48px",
+                        "container-max": "1440px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "gutter": "16px",
+                        "sm": "8px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "data-mono": ["JetBrains Mono"],
+                        "body-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for deep industrial feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #110e05;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #393428;
+            border: 1px solid #110e05;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ffcd00;
+        }
+
+        .chart-grid {
+            background-image: linear-gradient(to right, #2e2a1e 1px, transparent 1px), linear-gradient(to bottom, #2e2a1e 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-surface font-body-lg antialiased h-screen overflow-hidden flex flex-col md:flex-row">
+    <!-- TopNavBar (Mobile Only) -->
+    <header
+        class="md:hidden flex justify-between items-center w-full px-lg h-16 bg-background z-50 border-b-2 border-outline-variant flat no shadows">
+        <div class="font-headline-md text-headline-md font-bold text-primary-container dark:text-primary-fixed-dim">
+            HEAVY-DUTY FLEET
+        </div>
+        <div class="flex items-center gap-md">
+            <button
+                class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-colors active:opacity-80 transition-all p-sm rounded-DEFAULT">
+                <span class="material-symbols-outlined">notifications</span>
+            </button>
+            <button
+                class="text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-colors active:opacity-80 transition-all p-sm rounded-DEFAULT">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+        </div>
+    </header>
+    <!-- SideNavBar (Desktop Only) -->
+    <nav
+        class="hidden md:flex flex-col fixed left-0 top-0 h-full w-64 bg-surface-container-lowest dark:bg-surface-container-lowest border-r-2 border-outline-variant z-40 flat no shadows">
+        <div class="p-lg border-b-2 border-outline-variant">
+            <div class="font-headline-md text-headline-md font-black text-primary mb-md">
+                HEAVY-DUTY FLEET
+            </div>
+            <div class="flex items-center gap-md">
+                <div
+                    class="w-10 h-10 rounded-full bg-surface-container-high border-2 border-primary overflow-hidden flex items-center justify-center">
+                    <span class="material-symbols-outlined text-primary">person</span>
+                </div>
+                <div>
+                    <div class="font-label-caps text-label-caps text-primary">Unit 01</div>
+                    <div class="font-body-sm text-body-sm text-secondary">Site North-Alpha</div>
+                </div>
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto py-md">
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">dashboard</span>
+                <span class="font-label-caps text-label-caps">Dashboard</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">conveyor_belt</span>
+                <span class="font-label-caps text-label-caps">Equipment</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">swap_horiz</span>
+                <span class="font-label-caps text-label-caps">Check-in/out</span>
+            </a>
+            <a class="bg-primary-container text-on-primary-container font-bold border-l-4 border-primary flex items-center gap-md px-lg py-md active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">analytics</span>
+                <span class="font-label-caps text-label-caps">Analytics</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">warning</span>
+                <span class="font-label-caps text-label-caps">Alerts</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">error</span>
+                <span class="font-label-caps text-label-caps">Anomalies</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">query_stats</span>
+                <span class="font-label-caps text-label-caps">Forecast</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">eco</span>
+                <span class="font-label-caps text-label-caps">Carbon</span>
+            </a>
+        </div>
+    </nav>
+    <!-- Main Content Canvas -->
+    <main class="flex-1 md:ml-64 bg-background overflow-y-auto relative h-full">
+        <!-- Dashboard Header -->
+        <div
+            class="sticky top-0 z-30 bg-background/95 backdrop-blur-sm border-b-2 border-outline-variant px-lg py-md md:px-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-md">
+            <div>
+                <h1
+                    class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">
+                    Analytics Overview</h1>
+                <p class="font-body-sm text-body-sm text-secondary">Real-time performance metrics and cost analysis.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-sm">
+                <!-- Date Picker -->
+                <div
+                    class="flex items-center bg-surface-container-lowest border border-outline-variant rounded-DEFAULT px-md py-sm focus-within:border-primary transition-colors">
+                    <span class="material-symbols-outlined text-secondary mr-sm text-sm">calendar_today</span>
+                    <input
+                        class="bg-transparent border-none text-on-surface font-data-mono text-data-mono focus:ring-0 p-0 cursor-pointer w-32"
+                        readonly="" type="text" value="Last 30 Days" />
+                    <span class="material-symbols-outlined text-secondary ml-sm">arrow_drop_down</span>
+                </div>
+                <!-- Export Action -->
+                <button
+                    class="bg-primary-container text-on-primary-container hover:bg-primary-fixed font-label-caps text-label-caps px-lg py-sm rounded-DEFAULT flex items-center gap-sm transition-colors active:scale-95 h-full">
+                    <span class="material-symbols-outlined text-sm">download</span>
+                    EXPORT REPORT
+                </button>
+            </div>
+        </div>
+        <div class="p-lg md:p-xl flex flex-col gap-lg max-w-container-max mx-auto">
+            <!-- Key Metrics Row -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
+                <!-- Metric Card 1 -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant p-md flex flex-col justify-between relative overflow-hidden group hover:border-primary-container transition-colors">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-primary-container"></div>
+                    <div class="flex justify-between items-start mb-lg">
+                        <span class="font-label-caps text-label-caps text-secondary uppercase tracking-wider">Avg
+                            Utilization</span>
+                        <span class="material-symbols-outlined text-primary-container">trending_up</span>
+                    </div>
+                    <div>
+                        <div class="font-display-lg text-display-lg text-on-surface mb-xs">87<span
+                                class="text-headline-md">%</span></div>
+                        <div class="font-data-mono text-data-mono text-primary-container">+4.2% vs last period</div>
+                    </div>
+                </div>
+                <!-- Metric Card 2 -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant p-md flex flex-col justify-between relative overflow-hidden group hover:border-error transition-colors">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-error"></div>
+                    <div class="flex justify-between items-start mb-lg">
+                        <span class="font-label-caps text-label-caps text-secondary uppercase tracking-wider">Critical
+                            Faults</span>
+                        <span class="material-symbols-outlined text-error">warning</span>
+                    </div>
+                    <div>
+                        <div class="font-display-lg text-display-lg text-on-surface mb-xs">12</div>
+                        <div class="font-data-mono text-data-mono text-error">+2 active requiring action</div>
+                    </div>
+                </div>
+                <!-- Metric Card 3 -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant p-md flex flex-col justify-between relative overflow-hidden group hover:border-outline-variant transition-colors">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-outline"></div>
+                    <div class="flex justify-between items-start mb-lg">
+                        <span class="font-label-caps text-label-caps text-secondary uppercase tracking-wider">Fuel Burn
+                            Rate</span>
+                        <span class="material-symbols-outlined text-secondary">local_gas_station</span>
+                    </div>
+                    <div>
+                        <div class="font-display-lg text-display-lg text-on-surface mb-xs">4.2<span
+                                class="text-headline-md text-secondary ml-xs">gal/hr</span></div>
+                        <div class="font-data-mono text-data-mono text-secondary">Industry avg: 4.5</div>
+                    </div>
+                </div>
+                <!-- Metric Card 4 -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant p-md flex flex-col justify-between relative overflow-hidden group hover:border-outline-variant transition-colors">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-outline"></div>
+                    <div class="flex justify-between items-start mb-lg">
+                        <span class="font-label-caps text-label-caps text-secondary uppercase tracking-wider">Maint.
+                            Spend</span>
+                        <span class="material-symbols-outlined text-secondary">attach_money</span>
+                    </div>
+                    <div>
+                        <div class="font-display-lg text-display-lg text-on-surface mb-xs">$42k</div>
+                        <div class="font-data-mono text-data-mono text-secondary">Within allocated budget</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Main Charts Area (Bento Grid) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-md">
+                <!-- Fleet Utilization Line Chart (Span 8) -->
+                <div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant flex flex-col h-96">
+                    <div
+                        class="p-md border-b border-outline-variant flex justify-between items-center bg-surface-container-high/50">
+                        <h2 class="font-headline-md text-headline-md text-on-surface">Fleet Utilization Trends</h2>
+                        <div class="flex gap-sm">
+                            <span class="flex items-center gap-xs font-label-caps text-label-caps text-secondary">
+                                <div class="w-3 h-3 bg-primary-container rounded-sm"></div> Active
+                            </span>
+                            <span class="flex items-center gap-xs font-label-caps text-label-caps text-secondary">
+                                <div class="w-3 h-3 border border-outline bg-transparent rounded-sm"></div> Idle
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex-1 p-md relative chart-grid flex items-end gap-1">
+                        <!-- Mock Line Chart Area using CSS SVG or complex DOM manipulation is hard to make look good, using bars to simulate trend -->
+                        <!-- Data Points -->
+                        <div class="w-full h-full flex items-end justify-between px-md relative">
+                            <!-- Trend Line Mock (CSS Border hack) -->
+                            <svg class="absolute inset-0 w-full h-full" preserveaspectratio="none" style="opacity: 0.8;"
+                                viewbox="0 0 100 100">
+                                <polyline fill="none"
+                                    points="0,60 10,50 20,70 30,30 40,40 50,20 60,30 70,10 80,40 90,20 100,5"
+                                    stroke="#ffcd00" stroke-width="2"></polyline>
+                                <polygon fill="url(#grad)" opacity="0.1"
+                                    points="0,100 0,60 10,50 20,70 30,30 40,40 50,20 60,30 70,10 80,40 90,20 100,5 100,100">
+                                </polygon>
+                                <defs>
+                                    <lineargradient id="grad" x1="0%" x2="0%" y1="0%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#ffcd00;stop-opacity:1"></stop>
+                                        <stop offset="100%" style="stop-color:#171309;stop-opacity:0"></stop>
+                                    </lineargradient>
+                                </defs>
+                            </svg>
+                            <!-- Axis Labels Bottom -->
+                            <div
+                                class="absolute bottom-0 left-0 w-full flex justify-between px-md font-data-mono text-data-mono text-outline-variant text-[10px] transform translate-y-full pt-2">
+                                <span>W1</span><span>W2</span><span>W3</span><span>W4</span>
+                            </div>
+                            <!-- Axis Labels Left -->
+                            <div
+                                class="absolute top-0 left-0 h-full flex flex-col justify-between py-md font-data-mono text-data-mono text-outline-variant text-[10px] transform -translate-x-full pr-2 items-end">
+                                <span>100%</span><span>50%</span><span>0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Maintenance Cost Distribution (Span 4) -->
+                <div class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant flex flex-col h-96">
+                    <div class="p-md border-b border-outline-variant bg-surface-container-high/50">
+                        <h2 class="font-headline-md text-headline-md text-on-surface">Cost Distribution</h2>
+                    </div>
+                    <div class="flex-1 p-md flex flex-col justify-center items-center gap-lg">
+                        <!-- Mock Donut Chart -->
+                        <div
+                            class="relative w-48 h-48 rounded-full border-[16px] border-surface-container-highest flex items-center justify-center">
+                            <!-- Conic gradient for donut segments -->
+                            <div class="absolute inset-[-16px] rounded-full border-[16px] border-transparent"
+                                style="border-color: #ffcd00; clip-path: polygon(50% 50%, 50% 0, 100% 0, 100% 50%, 50% 50%); transform: rotate(0deg);">
+                            </div>
+                            <div class="absolute inset-[-16px] rounded-full border-[16px] border-transparent"
+                                style="border-color: #ffb4ab; clip-path: polygon(50% 50%, 100% 50%, 100% 100%, 0 100%, 0 75%, 50% 50%); transform: rotate(0deg);">
+                            </div>
+                            <div class="absolute inset-[-16px] rounded-full border-[16px] border-transparent"
+                                style="border-color: #4e4632; clip-path: polygon(50% 50%, 0 75%, 0 0, 50% 0, 50% 50%); transform: rotate(0deg);">
+                            </div>
+                            <div class="text-center">
+                                <div class="font-display-lg text-display-lg text-on-surface text-2xl leading-none">$42k
+                                </div>
+                                <div class="font-label-caps text-label-caps text-secondary mt-1">Total</div>
+                            </div>
+                        </div>
+                        <!-- Legend -->
+                        <div class="w-full flex flex-col gap-sm font-data-mono text-data-mono">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-sm text-secondary">
+                                    <div class="w-3 h-3 bg-primary-container rounded-sm"></div> Preventative
+                                </div>
+                                <div class="text-on-surface">45%</div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-sm text-secondary">
+                                    <div class="w-3 h-3 bg-error rounded-sm"></div> Emergency
+                                </div>
+                                <div class="text-on-surface">35%</div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-sm text-secondary">
+                                    <div class="w-3 h-3 bg-outline-variant rounded-sm"></div> Routine Parts
+                                </div>
+                                <div class="text-on-surface">20%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Fuel Efficiency Bar Chart (Full Width) -->
+            <div class="bg-surface-container-lowest border border-outline-variant flex flex-col">
+                <div
+                    class="p-md border-b border-outline-variant flex justify-between items-center bg-surface-container-high/50">
+                    <h2 class="font-headline-md text-headline-md text-on-surface">Fuel Efficiency by Asset Class
+                        (Gal/Hr)</h2>
+                    <button class="text-secondary hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined text-lg">more_horiz</span>
+                    </button>
+                </div>
+                <div
+                    class="p-md h-64 relative flex items-end gap-md sm:gap-lg justify-around pt-lg chart-grid border-b border-outline-variant">
+                    <!-- Y Axis Labels -->
+                    <div
+                        class="absolute left-0 top-0 h-full flex flex-col justify-between py-md pl-sm font-data-mono text-data-mono text-outline-variant text-[10px]">
+                        <span>8.0</span><span>6.0</span><span>4.0</span><span>2.0</span><span>0</span>
+                    </div>
+                    <!-- Bars -->
+                    <div class="flex flex-col items-center justify-end h-full group z-10 w-full max-w-[60px]">
+                        <div
+                            class="w-full bg-outline-variant group-hover:bg-primary-fixed-dim transition-colors h-[40%] relative">
+                            <div
+                                class="absolute -top-6 left-1/2 -translate-x-1/2 font-data-mono text-data-mono text-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
+                                3.2</div>
+                        </div>
+                        <div
+                            class="mt-sm font-label-caps text-label-caps text-secondary rotate-[-45deg] sm:rotate-0 origin-top-left sm:origin-center whitespace-nowrap">
+                            Excavators</div>
+                    </div>
+                    <div class="flex flex-col items-center justify-end h-full group z-10 w-full max-w-[60px]">
+                        <div
+                            class="w-full bg-outline-variant group-hover:bg-primary-fixed-dim transition-colors h-[85%] relative">
+                            <div
+                                class="absolute -top-6 left-1/2 -translate-x-1/2 font-data-mono text-data-mono text-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
+                                7.4</div>
+                        </div>
+                        <div
+                            class="mt-sm font-label-caps text-label-caps text-secondary rotate-[-45deg] sm:rotate-0 origin-top-left sm:origin-center whitespace-nowrap">
+                            Loaders</div>
+                    </div>
+                    <div class="flex flex-col items-center justify-end h-full group z-10 w-full max-w-[60px]">
+                        <div class="w-full bg-primary-container h-[60%] relative border-t-2 border-primary">
+                            <div
+                                class="absolute -top-6 left-1/2 -translate-x-1/2 font-data-mono text-data-mono text-primary-container">
+                                5.1</div>
+                        </div>
+                        <div
+                            class="mt-sm font-label-caps text-label-caps text-primary rotate-[-45deg] sm:rotate-0 origin-top-left sm:origin-center whitespace-nowrap">
+                            Dozers</div>
+                    </div>
+                    <div class="flex flex-col items-center justify-end h-full group z-10 w-full max-w-[60px]">
+                        <div
+                            class="w-full bg-outline-variant group-hover:bg-primary-fixed-dim transition-colors h-[30%] relative">
+                            <div
+                                class="absolute -top-6 left-1/2 -translate-x-1/2 font-data-mono text-data-mono text-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
+                                2.4</div>
+                        </div>
+                        <div
+                            class="mt-sm font-label-caps text-label-caps text-secondary rotate-[-45deg] sm:rotate-0 origin-top-left sm:origin-center whitespace-nowrap">
+                            Graders</div>
+                    </div>
+                    <div class="flex flex-col items-center justify-end h-full group z-10 w-full max-w-[60px]">
+                        <div
+                            class="w-full bg-outline-variant group-hover:bg-primary-fixed-dim transition-colors h-[50%] relative">
+                            <div
+                                class="absolute -top-6 left-1/2 -translate-x-1/2 font-data-mono text-data-mono text-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
+                                4.5</div>
+                        </div>
+                        <div
+                            class="mt-sm font-label-caps text-label-caps text-secondary rotate-[-45deg] sm:rotate-0 origin-top-left sm:origin-center whitespace-nowrap">
+                            Dumpers</div>
+                    </div>
+                </div>
+                <div class="bg-surface-container-highest p-sm text-center">
+                    <span class="font-body-sm text-body-sm text-outline">Dozers currently operating 12% above fleet
+                        average fuel consumption targets.</span>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

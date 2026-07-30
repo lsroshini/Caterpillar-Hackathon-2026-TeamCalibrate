@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>HEAVY-DUTY FLEET Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface": "#ebe1d0",
+                        "secondary-container": "#4a4949",
+                        "surface-container-lowest": "#110e05",
+                        "surface-container": "#231f14",
+                        "outline": "#9a9078",
+                        "primary-container": "#ffcd00",
+                        "tertiary-container": "#d2d3d3",
+                        "secondary-fixed": "#e5e2e1",
+                        "primary-fixed": "#ffe089",
+                        "on-primary-container": "#6f5800",
+                        "inverse-on-surface": "#353024",
+                        "tertiary-fixed-dim": "#c6c6c7",
+                        "surface-dim": "#171309",
+                        "error-container": "#93000a",
+                        "on-primary-fixed-variant": "#574500",
+                        "on-background": "#ebe1d0",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "surface-tint": "#f0c100",
+                        "on-primary-fixed": "#241a00",
+                        "surface-container-low": "#1f1b10",
+                        "surface-variant": "#393428",
+                        "surface": "#171309",
+                        "on-secondary-container": "#bab8b7",
+                        "tertiary-fixed": "#e2e2e2",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "surface-container-highest": "#393428",
+                        "error": "#ffb4ab",
+                        "on-error": "#690005",
+                        "on-error-container": "#ffdad6",
+                        "on-primary": "#3d2f00",
+                        "primary": "#ffeec5",
+                        "outline-variant": "#4e4632",
+                        "on-secondary-fixed-variant": "#474646",
+                        "on-tertiary-container": "#595b5b",
+                        "secondary": "#c8c6c5",
+                        "on-tertiary": "#2f3131",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "surface-bright": "#3e392c",
+                        "inverse-primary": "#735c00",
+                        "on-surface-variant": "#d1c5ab",
+                        "on-secondary": "#313030",
+                        "primary-fixed-dim": "#f0c100",
+                        "tertiary": "#efefef",
+                        "inverse-surface": "#ebe1d0",
+                        "background": "#171309",
+                        "surface-container-high": "#2e2a1e"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "xl": "48px",
+                        "sm": "8px",
+                        "container-max": "1440px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "base": "8px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "data-mono": ["JetBrains Mono"],
+                        "display-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .map-grid {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(154, 144, 120, 0.1) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(154, 144, 120, 0.1) 1px, transparent 1px);
+        }
+
+        .blinking-dot {
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.2);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-background font-body-lg antialiased flex h-screen overflow-hidden">
+    <!-- SideNavBar -->
+    <nav
+        class="hidden md:flex flex-col bg-surface-container-lowest dark:bg-surface-container-lowest fixed left-0 top-0 h-full w-64 border-r-2 border-outline-variant z-40">
+        <div class="p-lg border-b-2 border-outline-variant">
+            <h1 class="font-headline-md text-headline-md font-black text-primary">HEAVY-DUTY FLEET</h1>
+        </div>
+        <div class="px-lg py-md flex items-center gap-md border-b-2 border-outline-variant">
+            <img class="w-10 h-10 rounded-full object-cover border border-outline"
+                data-alt="A detailed 50-100 word prompt for an operator profile avatar. The avatar should depict a rugged, professional industrial worker or site operator wearing safety gear, set against a dark, high-contrast background matching the Functional Brutalist aesthetic. The lighting should emphasize the texture of the safety gear and the operator's experienced expression, avoiding any soft or overly cheerful tones."
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAiZOs3_DcdGsC-jGrltkv5cH7fnBvXSPE8Vv5ZO2SSCWgOIh7v6qAuBwS80EpmBZygE3ciNervElKBk8IqGX77_qU0_ThSUD_TPECWlklIYQhL0iDIAqOTy3sm1AeFnQ08OoHEtA2bKktPbUO1UOaca0XP3w7AiBHOyYxO8TmwZhPxE8qIkcLSrF7yc0CTkfdZkBR-cbl8gXiDARoGyZBWJocFo0s3Y2EeS-UMF74axcgxr3BG2_2l" />
+            <div>
+                <div class="font-label-caps text-label-caps text-primary">Unit 01</div>
+                <div class="font-body-sm text-body-sm text-secondary">Site North-Alpha</div>
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto py-md">
+            <a class="flex items-center gap-md px-lg py-md bg-primary-container text-on-primary-container font-bold border-l-4 border-primary"
+                href="#">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+                <span class="font-label-caps text-label-caps">Dashboard</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined">conveyor_belt</span>
+                <span class="font-label-caps text-label-caps">Equipment</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined">swap_horiz</span>
+                <span class="font-label-caps text-label-caps">Check-in/out</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined">analytics</span>
+                <span class="font-label-caps text-label-caps">Analytics</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined">warning</span>
+                <span class="font-label-caps text-label-caps">Alerts</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined">error</span>
+                <span class="font-label-caps text-label-caps">Anomalies</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined">query_stats</span>
+                <span class="font-label-caps text-label-caps">Forecast</span>
+            </a>
+            <a class="text-secondary dark:text-secondary-fixed-dim flex items-center gap-md px-lg py-md hover:bg-surface-container-highest hover:text-on-surface transition-all active:scale-95 duration-75"
+                href="#">
+                <span class="material-symbols-outlined">eco</span>
+                <span class="font-label-caps text-label-caps">Carbon</span>
+            </a>
+        </div>
+    </nav>
+    <!-- Main Content Area -->
+    <div class="flex-1 md:ml-64 flex flex-col h-full bg-surface-dim">
+        <!-- TopNavBar -->
+        <header
+            class="flex justify-between items-center w-full px-lg h-16 bg-background border-b-2 border-outline-variant z-50">
+            <div class="flex items-center md:hidden">
+                <h1
+                    class="font-headline-md text-headline-md font-bold text-primary-container dark:text-primary-fixed-dim">
+                    HEAVY-DUTY FLEET</h1>
+            </div>
+            <div class="flex-1 flex justify-end items-center gap-md">
+                <div class="relative hidden sm:block">
+                    <span
+                        class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-secondary">search</span>
+                    <input
+                        class="bg-surface-container border border-outline-variant rounded-DEFAULT pl-[32px] pr-sm py-xs text-body-sm font-body-sm text-on-surface focus:border-primary-container focus:ring-0 w-64 placeholder:text-secondary transition-colors"
+                        placeholder="Search fleet..." type="text" />
+                </div>
+                <button
+                    class="relative p-xs text-primary dark:text-primary-fixed-dim hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-colors active:opacity-80 rounded-DEFAULT">
+                    <span class="material-symbols-outlined">notifications</span>
+                    <span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full"></span>
+                </button>
+            </div>
+        </header>
+        <!-- Dashboard Content -->
+        <main class="flex-1 overflow-y-auto p-lg lg:p-[24px] grid gap-[24px] content-start">
+            <!-- KPI Row (8 tiles) -->
+            <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-[8px]">
+                <!-- Tile 1 -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant p-md flex flex-col justify-between hover:border-outline transition-colors relative group">
+                    <div
+                        class="absolute left-0 top-0 bottom-0 w-[2px] bg-primary-container opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="font-label-caps text-label-caps text-secondary mb-sm uppercase">Total Fleet</span>
+                    <span class="font-headline-md text-headline-md font-data-mono text-on-surface">150</span>
+                </div>
+                <!-- Tile 2 -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant p-md flex flex-col justify-between hover:border-outline transition-colors relative group">
+                    <div
+                        class="absolute left-0 top-0 bottom-0 w-[2px] bg-primary-container opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="font-label-caps text-label-caps text-secondary mb-sm uppercase">Active Rentals</span>
+                    <span class="font-headline-md text-headline-md font-data-mono text-on-surface">21</span>
+                </div>
+                <!-- Tile 3 (Red Accent) -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant border-t-[4px] border-t-error p-md flex flex-col justify-between hover:border-outline transition-colors relative group">
+                    <div
+                        class="absolute left-0 top-0 bottom-0 w-[2px] bg-primary-container opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span
+                        class="font-label-caps text-label-caps text-secondary mb-sm uppercase flex items-center gap-xs">
+                        <span class="material-symbols-outlined text-[16px] text-error">warning</span>
+                        Overdue
+                    </span>
+                    <span class="font-headline-md text-headline-md font-data-mono text-error">4</span>
+                </div>
+                <!-- Tile 4 -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant p-md flex flex-col justify-between hover:border-outline transition-colors relative group">
+                    <div
+                        class="absolute left-0 top-0 bottom-0 w-[2px] bg-primary-container opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="font-label-caps text-label-caps text-secondary mb-sm uppercase">Penalties</span>
+                    <span class="font-headline-md text-headline-md font-data-mono text-on-surface">₹1.63 Cr</span>
+                </div>
+                <!-- Tile 5 -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant p-md flex flex-col justify-between hover:border-outline transition-colors relative group">
+                    <div
+                        class="absolute left-0 top-0 bottom-0 w-[2px] bg-primary-container opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="font-label-caps text-label-caps text-secondary mb-sm uppercase">Avg Util</span>
+                    <span class="font-headline-md text-headline-md font-data-mono text-on-surface">70.2%</span>
+                </div>
+                <!-- Tile 6 -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant p-md flex flex-col justify-between hover:border-outline transition-colors relative group">
+                    <div
+                        class="absolute left-0 top-0 bottom-0 w-[2px] bg-primary-container opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="font-label-caps text-label-caps text-secondary mb-sm uppercase">Fuel Consumed</span>
+                    <span class="font-headline-md text-headline-md font-data-mono text-on-surface">938.8K L</span>
+                </div>
+                <!-- Tile 7 -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant p-md flex flex-col justify-between hover:border-outline transition-colors relative group">
+                    <div
+                        class="absolute left-0 top-0 bottom-0 w-[2px] bg-primary-container opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="font-label-caps text-label-caps text-secondary mb-sm uppercase">CO2 Emitted</span>
+                    <span class="font-headline-md text-headline-md font-data-mono text-on-surface">2,516 t</span>
+                </div>
+                <!-- Tile 8 -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant p-md flex flex-col justify-between hover:border-outline transition-colors relative group">
+                    <div
+                        class="absolute left-0 top-0 bottom-0 w-[2px] bg-primary-container opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <span class="font-label-caps text-label-caps text-secondary mb-sm uppercase">Unresolved
+                        Alerts</span>
+                    <span class="font-headline-md text-headline-md font-data-mono text-on-surface">46</span>
+                </div>
+            </section>
+            <!-- Middle Section: Map & Insights -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-[24px] min-h-[400px]">
+                <!-- Fleet Map (60%) -->
+                <div
+                    class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant flex flex-col relative overflow-hidden h-[400px] lg:h-auto">
+                    <div
+                        class="px-md py-sm border-b border-outline-variant bg-surface-container flex justify-between items-center z-10 relative">
+                        <h2 class="font-label-caps text-label-caps text-on-surface uppercase">Live Fleet Telemetry</h2>
+                        <span class="font-body-sm text-body-sm font-data-mono text-secondary">DEV &gt; 50KM</span>
+                    </div>
+                    <!-- Simulated Map Canvas -->
+                    <div class="flex-1 bg-surface-dim map-grid relative" data-location="Industrial Region Map"
+                        style="background-image: url('https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg')">
+                        <!-- Abstract Map UI Elements -->
+                        <div class="absolute inset-0 bg-background/80"></div> <!-- Dimmer overlay for contrast -->
+                        <!-- Map Marker Clusters & Deviations -->
+                        <div class="absolute top-[20%] left-[30%]">
+                            <div
+                                class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container font-data-mono text-label-caps flex items-center justify-center border-2 border-background shadow-lg">
+                                12</div>
+                        </div>
+                        <!-- Deviation 1 -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 5;">
+                            <path d="M 250 150 L 350 250" fill="none" stroke="#ffb4ab" stroke-dasharray="4 4"
+                                stroke-width="2"></path>
+                        </svg>
+                        <div
+                            class="absolute top-[150px] left-[250px] w-3 h-3 bg-secondary rounded-full -translate-x-1.5 -translate-y-1.5">
+                        </div>
+                        <div
+                            class="absolute top-[250px] left-[350px] w-4 h-4 bg-error rounded-full -translate-x-2 -translate-y-2 blinking-dot border border-background">
+                        </div>
+                        <!-- Deviation 2 -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 5;">
+                            <path d="M 400 100 L 480 80" fill="none" stroke="#ffb4ab" stroke-dasharray="4 4"
+                                stroke-width="2"></path>
+                        </svg>
+                        <div
+                            class="absolute top-[100px] left-[400px] w-3 h-3 bg-secondary rounded-full -translate-x-1.5 -translate-y-1.5">
+                        </div>
+                        <div
+                            class="absolute top-[80px] left-[480px] w-4 h-4 bg-error rounded-full -translate-x-2 -translate-y-2 blinking-dot border border-background">
+                        </div>
+                        <!-- Deviation 3 & 4 (Clustered origin) -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 5;">
+                            <path d="M 150 300 L 100 200" fill="none" stroke="#ffb4ab" stroke-dasharray="4 4"
+                                stroke-width="2"></path>
+                            <path d="M 150 300 L 200 380" fill="none" stroke="#ffb4ab" stroke-dasharray="4 4"
+                                stroke-width="2"></path>
+                        </svg>
+                        <div
+                            class="absolute top-[300px] left-[150px] w-3 h-3 bg-secondary rounded-full -translate-x-1.5 -translate-y-1.5">
+                        </div>
+                        <div
+                            class="absolute top-[200px] left-[100px] w-4 h-4 bg-error rounded-full -translate-x-2 -translate-y-2 blinking-dot border border-background">
+                        </div>
+                        <div
+                            class="absolute top-[380px] left-[200px] w-4 h-4 bg-error rounded-full -translate-x-2 -translate-y-2 blinking-dot border border-background">
+                        </div>
+                    </div>
+                </div>
+                <!-- Right Column (40%) -->
+                <div class="lg:col-span-5 flex flex-col gap-[24px]">
+                    <!-- AI Insight Card -->
+                    <div
+                        class="bg-surface-container-lowest border border-outline-variant p-md relative overflow-hidden group">
+                        <div
+                            class="absolute top-0 right-0 w-16 h-16 bg-primary-container/10 blur-xl rounded-full -translate-y-1/2 translate-x-1/2 group-hover:bg-primary-container/20 transition-colors">
+                        </div>
+                        <div class="flex items-center gap-sm mb-sm border-b border-outline-variant pb-xs">
+                            <span class="material-symbols-outlined text-primary-container">auto_awesome</span>
+                            <h3 class="font-label-caps text-label-caps text-on-surface uppercase">AI Digest</h3>
+                        </div>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant mt-sm">
+                            Fleet utilization is steady at 70.2%, but 4 machines are currently operating &gt;50km
+                            outside designated geofences. Penalties are accumulating at an accelerated rate, reaching
+                            ₹1.63 Cr. Immediate intervention recommended for Excv-09 and Doz-12 to mitigate further
+                            contractual breaches.
+                        </p>
+                    </div>
+                    <!-- Top Overdue Table -->
+                    <div
+                        class="bg-surface-container-lowest border border-outline-variant flex-1 flex flex-col border-t-[4px] border-t-error">
+                        <div class="px-md py-sm border-b border-outline-variant bg-surface-container">
+                            <h3 class="font-label-caps text-label-caps text-error uppercase">Critical Overdue Details
+                            </h3>
+                        </div>
+                        <div class="flex-1 overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-outline-variant bg-surface">
+                                        <th class="p-sm font-label-caps text-label-caps text-secondary uppercase">
+                                            Machine</th>
+                                        <th class="p-sm font-label-caps text-label-caps text-secondary uppercase">Site
+                                        </th>
+                                        <th
+                                            class="p-sm font-label-caps text-label-caps text-secondary uppercase text-right">
+                                            Penalty (₹)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="font-data-mono text-data-mono text-on-surface">
+                                    <tr
+                                        class="border-b border-outline-variant hover:bg-surface-container-highest transition-colors">
+                                        <td class="p-sm">Excv-09</td>
+                                        <td class="p-sm text-secondary">Sector 7G</td>
+                                        <td class="p-sm text-error text-right">450,000</td>
+                                    </tr>
+                                    <tr
+                                        class="border-b border-outline-variant hover:bg-surface-container-highest transition-colors">
+                                        <td class="p-sm">Doz-12</td>
+                                        <td class="p-sm text-secondary">North-Alpha</td>
+                                        <td class="p-sm text-error text-right">385,000</td>
+                                    </tr>
+                                    <tr
+                                        class="border-b border-outline-variant hover:bg-surface-container-highest transition-colors">
+                                        <td class="p-sm">Ldr-04</td>
+                                        <td class="p-sm text-secondary">Quarry B</td>
+                                        <td class="p-sm text-error text-right">210,000</td>
+                                    </tr>
+                                    <tr class="hover:bg-surface-container-highest transition-colors">
+                                        <td class="p-sm">Cran-01</td>
+                                        <td class="p-sm text-secondary">Port Terminal</td>
+                                        <td class="p-sm text-error text-right">585,000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>
