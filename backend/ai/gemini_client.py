@@ -77,6 +77,10 @@ Available filter fields:
 - operator_assigned: true|false
 - min_gps_deviation_km: float
 - date_from, date_to: YYYY-MM-DD
+- has_anomaly: true|false — equipment with at least one detected anomaly (use this for
+  queries like "equipment with anomalies" / "flagged machines" / "no anomalies")
+- anomaly_type: ghost_machine|chronic_idle|fuel_theft|rough_usage|gps_mismatch|
+  never_returned|multivariate_outlier|statistical_outlier
 
 Respond ONLY with valid JSON. No explanation, no markdown."""
 
@@ -112,6 +116,22 @@ def _fallback_parse(query: str) -> dict:
 
     if "ghost" in q or "no operator" in q or "unassigned" in q:
         filters["operator_assigned"] = False
+
+    anomaly_type_keywords = {
+        "ghost_machine": ("ghost",),
+        "chronic_idle": ("chronic idle",),
+        "fuel_theft": ("fuel theft", "stealing fuel"),
+        "rough_usage": ("rough usage", "rough handling"),
+        "gps_mismatch": ("gps mismatch", "gps anomaly"),
+        "never_returned": ("never returned", "missing machine"),
+    }
+    matched_type = next(
+        (t for t, kws in anomaly_type_keywords.items() if any(kw in q for kw in kws)), None
+    )
+    if matched_type:
+        filters["anomaly_type"] = matched_type
+    elif "anomal" in q or "flagged" in q:
+        filters["has_anomaly"] = True
 
     m = re.search(r"idle\D{0,20}(\d+(?:\.\d+)?)", q)
     if m:
@@ -234,8 +254,14 @@ async def narrate_recommendation(recommendation: dict) -> str:
 async def generate_alert_digest(alerts: list) -> str:
     system = """You are a fleet operations assistant generating a morning briefing.
 Group the alerts by root cause (same site, same issue type, related machines).
-Write a concise 3-4 sentence digest. Prioritize by severity.
-Mention specific equipment IDs, site names, and ₹ amounts."""
+Write a concise 3-4 sentence digest. Prioritize by severity — lead with any
+critical/high severity items before routine return reminders.
+Mention specific equipment IDs and site names.
+
+HARD RULE on money: most alerts here (return reminders, return-due notices) have no
+associated cost — do not invent a ₹ figure for them or state a "total exposure" unless
+you are summing real overdue_penalty_inr values that are actually present in the data.
+If no alert has overdue_penalty_inr, do not mention money at all."""
 
     if not has_api_key():
         return _fallback_digest(alerts)

@@ -70,7 +70,7 @@ export function Sidebar() {
       </nav>
 
       {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 w-full bg-background border-t border-border z-50 flex justify-around items-center h-16">
+      <nav className="md:hidden fixed bottom-0 left-0 w-full bg-background border-t border-border z-[1100] flex justify-around items-center h-16">
         {NAV_ITEMS.slice(0, 5).map((item) => {
           const active =
             item.href === "/"
