@@ -17,6 +17,8 @@ const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
 });
 
+import { Providers } from "@/components/providers";
+
 export const metadata: Metadata = {
   title: "HEAVY-DUTY FLEET",
   description:
@@ -39,12 +41,14 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${jetbrains.variable} font-sans antialiased flex min-h-screen bg-background text-foreground`}
       >
-        <Sidebar />
-        <div className="flex-1 md:ml-64 flex flex-col min-h-screen">
-          <Header />
-          <main className="flex-1 overflow-y-auto">{children}</main>
-        </div>
-        <Toaster position="top-right" richColors />
+        <Providers>
+          <Sidebar />
+          <div className="flex-1 md:ml-64 flex flex-col min-h-screen">
+            <Header />
+            <main className="flex-1 overflow-y-auto">{children}</main>
+          </div>
+          <Toaster position="top-right" richColors />
+        </Providers>
       </body>
     </html>
   );
