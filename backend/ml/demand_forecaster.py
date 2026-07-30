@@ -44,10 +44,27 @@ class DemandForecaster:
         else:
             y_smooth = y
 
+        avg = float(np.mean(y_smooth))
+
+        # An unconstrained linear trend fit to a short, noisy weekly-count
+        # series (often averaging ~1 rental/week) is barely identifiable —
+        # a single quiet or busy month at the tail of the window can swing
+        # the slope enough that extrapolating it a few weeks forward drives
+        # demand to zero (or to an implausible multiple of the historical
+        # average). Bounding the trend's total swing across the *observed*
+        # window to at most half the average level keeps the fitted
+        # seasonality — not curve-fit noise — in control of the forecast.
+        max_trend_swing = max(0.5 * avg, 0.1)
+        c_bound = max_trend_swing / max(int(max_week), 1)
+
         try:
             popt, _ = curve_fit(
                 self._seasonal_model, t, y_smooth,
-                p0=[1, 0, 0.01, float(np.mean(y_smooth))],
+                p0=[1, 0, 0.0, avg],
+                bounds=(
+                    [-np.inf, -np.inf, -c_bound, -np.inf],
+                    [np.inf, np.inf, c_bound, np.inf],
+                ),
                 maxfev=5000,
             )
             y_pred = self._seasonal_model(t, *popt)
