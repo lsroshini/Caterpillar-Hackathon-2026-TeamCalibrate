@@ -363,7 +363,7 @@ def _site_stats(rentals: list[dict], site_by_id: dict) -> dict:
             avg_idle_hours=round(mean(_num(r.get("idle_hours_per_day")) for r in rows), 2),
             total_co2_kg=_round1(sum(_num(r.get("co2_emission_kg")) for r in rows)),
             by_type=by_type,
-            rental_ids=[r["id"] for r in rows if r.get("id")],
+            rental_ids=_dedupe([r["equipment_id"] for r in rows if r.get("equipment_id")]),
         )
     return stats
 
@@ -564,13 +564,13 @@ def generate_rebalance_transfer(ctx: FleetContext) -> list[dict]:
         )
         metrics = [
             _metric(f"{site.id} avg utilization (all types)", site.avg_utilization, "%",
-                    f"/api/analytics/usage?siteId={site.id}"),
+                    f"Rental records — site {site.id}"),
             _metric(f"{site.id} rentals in window", site.rental_count, "count",
-                    f"/api/analytics/usage?siteId={site.id}"),
+                    f"Rental records — site {site.id}"),
             _metric(f"{site.id} {etype} median rental", best["hire_days"], "days",
-                    f"/api/analytics/usage?siteId={site.id}"),
+                    f"Rental records — site {site.id}"),
             _metric(f"{donor['equipment_id']} utilization", _round1(donor_util), "%",
-                    f"/api/equipment/{donor['equipment_id']}"),
+                    f"Equipment record {donor['equipment_id']}"),
             _metric("Site separation", best["distance"], "km",
                     f"haversine({donor_site}, {site.id})"),
         ]
@@ -579,7 +579,7 @@ def generate_rebalance_transfer(ctx: FleetContext) -> list[dict]:
             reason += forecast_note
             metrics.append(
                 _metric(f"{site.id} forecast Δ next week", site.forecast["delta_pct"], "%",
-                        f"/api/forecast/{site.id}")
+                        f"Demand forecast — site {site.id}")
             )
 
         out.append(_recommendation(
@@ -598,7 +598,7 @@ def generate_rebalance_transfer(ctx: FleetContext) -> list[dict]:
                  "amountInr": -best["haulage"]},
             ],
             metrics=metrics,
-            rental_ids=_dedupe([donor.get("id")] + site.rental_ids),
+            rental_ids=_dedupe([donor.get("equipment_id")] + site.rental_ids),
             formula=(
                 "net = avoided_hire − haulage;  "
                 "avoided_hire = daily_rate × median_rental_days_for_type_at_site;  "
@@ -717,12 +717,12 @@ def generate_deploy_yard_stock(ctx: FleetContext, covered_sites: set) -> list[di
                 ],
                 metrics=[
                     _metric(f"{site.id} avg utilization", site.avg_utilization, "%",
-                            f"/api/analytics/usage?siteId={site.id}"),
+                            f"Rental records — site {site.id}"),
                     _metric(f"{site.id} {etype} engine hours", type_stats.avg_engine_hours,
-                            "h/day", f"/api/analytics/usage?siteId={site.id}"),
+                            "h/day", f"Rental records — site {site.id}"),
                     _metric("Fleet avg engine hours", ctx.fleet["avg_engine_hours"], "h/day",
-                            "/api/analytics/usage"),
-                    _metric(f"{unit['id']} status", "available", "", f"/api/equipment/{unit['id']}"),
+                            "Rental records — fleet-wide"),
+                    _metric(f"{unit['id']} status", "available", "", f"Equipment record {unit['id']}"),
                     _metric("Haul distance", best["distance"], "km",
                             f"haversine({best['origin'] or 'last known site'}, {site.id})"),
                 ],
@@ -800,11 +800,11 @@ def generate_add_capacity(ctx: FleetContext, covered_sites: set) -> list[dict]:
 
             metrics = [
                 _metric(f"{site.id} {etype} count", type_stats.count, "machines",
-                        f"/api/analytics/usage?siteId={site.id}"),
+                        f"Rental records — site {site.id}"),
                 _metric(f"{site.id} {etype} engine hours", type_stats.avg_engine_hours,
-                        "h/day", f"/api/analytics/usage?siteId={site.id}"),
+                        "h/day", f"Rental records — site {site.id}"),
                 _metric(f"{site.id} avg utilization", site.avg_utilization, "%",
-                        f"/api/analytics/usage?siteId={site.id}"),
+                        f"Rental records — site {site.id}"),
             ]
             if forecast_driven:
                 trend = (
@@ -813,9 +813,9 @@ def generate_add_capacity(ctx: FleetContext, covered_sites: set) -> list[dict]:
                 )
                 metrics += [
                     _metric(f"{site.id} forecast Δ next week", fc["delta_pct"], "%",
-                            f"/api/forecast/{site.id}"),
+                            f"Demand forecast — site {site.id}"),
                     _metric(f"{site.id} forecast fit R²", fc["r_squared"], "",
-                            f"/api/forecast/{site.id}"),
+                            f"Demand forecast — site {site.id}"),
                 ]
             else:
                 trend = (
@@ -898,13 +898,13 @@ def generate_recall_idle(ctx: FleetContext, transferred: set) -> list[dict]:
                  "amountInr": saving},
             ],
             metrics=[
-                _metric(f"{eid} utilization", _round1(util), "%", f"/api/equipment/{eid}"),
-                _metric(f"{eid} engine hours", engine, "h/day", f"/api/equipment/{eid}"),
-                _metric(f"{eid} idle hours", idle, "h/day", f"/api/equipment/{eid}"),
-                _metric("Remaining rental days", remaining, "days", f"/api/equipment/{eid}"),
-                _metric("Daily rate", rate, "₹/day", f"/api/equipment/{eid}"),
+                _metric(f"{eid} utilization", _round1(util), "%", f"Equipment record {eid}"),
+                _metric(f"{eid} engine hours", engine, "h/day", f"Equipment record {eid}"),
+                _metric(f"{eid} idle hours", idle, "h/day", f"Equipment record {eid}"),
+                _metric("Remaining rental days", remaining, "days", f"Equipment record {eid}"),
+                _metric("Daily rate", rate, "₹/day", f"Equipment record {eid}"),
             ],
-            rental_ids=_dedupe([r.get("id")]),
+            rental_ids=_dedupe([eid]),
             formula="saving = daily_rate × remaining_days × (1 − utilization/100)",
             sample_n=1,
             ctx=ctx,
@@ -985,12 +985,12 @@ def generate_reduce_idle(ctx: FleetContext) -> list[dict]:
             ],
             metrics=[
                 _metric(f"{site_id} avg idle hours", site.avg_idle_hours, "h/day",
-                        f"/api/analytics/usage?siteId={site_id}"),
-                _metric("Fleet avg idle hours", baseline, "h/day", "/api/analytics/usage"),
+                        f"Rental records — site {site_id}"),
+                _metric("Fleet avg idle hours", baseline, "h/day", "Rental records — fleet-wide"),
                 _metric(f"{site_id} avg engine hours", site.avg_engine_hours, "h/day",
-                        f"/api/analytics/usage?siteId={site_id}"),
+                        f"Rental records — site {site_id}"),
                 _metric("Excess idle fuel", round(litres, 1), "L",
-                        f"/api/carbon/by-site (siteId={site_id})"),
+                        f"Carbon/idle rollup — site {site_id}"),
             ],
             rental_ids=_dedupe(site.rental_ids),
             formula=(
@@ -1058,17 +1058,17 @@ def generate_service_inefficient_unit(ctx: FleetContext) -> list[dict]:
             ],
             metrics=[
                 _metric(f"{eid} actual fuel rate", r.get("fuel_rate_lph_actual"), "L/h",
-                        f"/api/analytics/fuel?equipmentId={eid}"),
+                        f"Fuel log — equipment {eid}"),
                 _metric(f"{eid} OEM fuel rate", r.get("oem_fuel_rate_lph"), "L/h",
-                        f"/api/equipment/{eid}"),
+                        f"Equipment record {eid}"),
                 _metric(f"{eid} efficiency ratio", ratio, "× OEM",
-                        f"/api/analytics/fuel?equipmentId={eid}"),
+                        f"Fuel log — equipment {eid}"),
                 _metric(f"Typical {etype or 'machine'} rental", horizon_days, "days",
-                        "/api/analytics/usage"),
+                        "Rental records — fleet-wide"),
                 _metric("Excess fuel over that horizon", round(litres, 1), "L",
-                        f"/api/analytics/fuel?equipmentId={eid}"),
+                        f"Fuel log — equipment {eid}"),
             ],
-            rental_ids=_dedupe([r.get("id")]),
+            rental_ids=_dedupe([eid]),
             formula=(
                 "litres = (actual_lph − oem_lph) × engine_h/day × median_rental_days_for_type;  "
                 "net = litres × dieselPriceInrPerLitre − serviceCostInr"
@@ -1128,13 +1128,13 @@ def generate_prevent_overdue_penalty(ctx: FleetContext) -> list[dict]:
                  "amountInr": exposure},
             ],
             metrics=[
-                _metric(f"{eid} overdue risk", risk_pct, "%", "/api/analytics/overdue-risk"),
-                _metric("Risk level", risk.get("risk_level"), "", "/api/analytics/overdue-risk"),
+                _metric(f"{eid} overdue risk", risk_pct, "%", "Overdue risk model"),
+                _metric("Risk level", risk.get("risk_level"), "", "Overdue risk model"),
                 _metric(f"Median lateness for {etype or 'type'}", expected_days, "days",
-                        "/api/analytics/overdue-risk"),
-                _metric("Daily rate", rate, "₹/day", f"/api/equipment/{eid}"),
+                        "Overdue risk model"),
+                _metric("Daily rate", rate, "₹/day", f"Equipment record {eid}"),
             ],
-            rental_ids=_dedupe([r.get("id")]),
+            rental_ids=_dedupe([eid]),
             formula=(
                 "exposure = (risk_pct/100) × median_overdue_days_for_type × daily_rate "
                 "× overduePenaltyMultiplier"
@@ -1188,12 +1188,12 @@ def generate_investigate_deviation(ctx: FleetContext) -> list[dict]:
                  "amountInr": exposure},
             ],
             metrics=[
-                _metric(f"{eid} GPS deviation", deviation, "km", "/api/dashboard/map"),
-                _metric("Assigned site", r.get("site_id"), "", "/api/dashboard/map"),
-                _metric("Remaining rental days", remaining, "days", f"/api/equipment/{eid}"),
-                _metric("Daily rate", rate, "₹/day", f"/api/equipment/{eid}"),
+                _metric(f"{eid} GPS deviation", deviation, "km", "GPS tracking feed"),
+                _metric("Assigned site", r.get("site_id"), "", "GPS tracking feed"),
+                _metric("Remaining rental days", remaining, "days", f"Equipment record {eid}"),
+                _metric("Daily rate", rate, "₹/day", f"Equipment record {eid}"),
             ],
-            rental_ids=_dedupe([r.get("id")]),
+            rental_ids=_dedupe([eid]),
             formula="exposure = daily_rate × remaining_days × 0.5 (deliberately conservative)",
             sample_n=1,
             ctx=ctx,
